@@ -7,757 +7,572 @@
     <style>
         :root {
             --primary: #ff5a00;
-            --primary-dark: #e04e00;
-            --bg: #f6f7f9;
+            --primary-dark: #e24f00;
+            --bg: #f5f5f7;
             --card: #ffffff;
-            --text: #1f2937;
+            --tile: #f4f3f1;
+            --text: #1c1c1e;
             --muted: #6b7280;
             --border: #e5e7eb;
             --whatsapp: #25d366;
         }
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 105px; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 138px; }
 
         /* Splash */
         .splash {
-            position: fixed;
-            inset: 0;
-            background: var(--primary);
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            z-index: 900;
-            transition: opacity 0.35s ease;
+            position: fixed; inset: 0; background: var(--primary); color: #fff;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px;
+            z-index: 900; transition: opacity 0.3s ease;
         }
         .splash.hide { opacity: 0; pointer-events: none; }
-        .splash-logo { font-size: 42px; font-weight: 900; letter-spacing: -0.5px; }
-        .splash-sub { font-size: 14px; opacity: 0.92; }
+        .splash-logo { font-size: 46px; font-weight: 900; line-height: 1; }
 
-        header {
+        /* Curved Orange Header */
+        .hero-header {
             background: var(--primary);
             color: #fff;
-            padding: 14px 16px 16px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 14px 16px 22px;
+            border-bottom-left-radius: 22px;
+            border-bottom-right-radius: 22px;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 4px 14px rgba(255,90,0,0.18);
         }
-        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-        header h1 { font-size: 20px; font-weight: 800; }
-        .header-actions { display: flex; align-items: center; gap: 6px; }
-        .pill-fee { background: rgba(255,255,255,0.18); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-        .btn-account {
-            background: #fff;
-            color: var(--primary);
-            border: none;
-            padding: 6px 11px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .search-box {
-            width: 100%;
-            padding: 11px 14px;
-            border: none;
-            border-radius: 12px;
-            font-size: 14px;
-            outline: none;
-            color: var(--text);
-        }
-
-        .container { padding: 14px 16px; max-width: 640px; margin: auto; }
-
-        .location-strip {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 12px;
+        .loc-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
             margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
         }
-        .location-strip button {
-            background: #fff2eb;
-            color: var(--primary);
-            border: none;
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-weight: 800;
-            font-size: 12px;
-            cursor: pointer;
-            white-space: nowrap;
+        .loc-btn {
+            background: none; border: none; color: #fff; font-size: 15px; font-weight: 800;
+            display: flex; align-items: center; gap: 6px; cursor: pointer; text-align: right;
         }
+        .loc-sub { font-size: 12px; opacity: 0.9; font-weight: 600; }
+        .header-mini-btns { display: flex; gap: 6px; }
+        .mini-pill {
+            background: rgba(255,255,255,0.2); color: #fff; border: none;
+            padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
+        }
+        .search-wrap { position: relative; }
+        .search-box {
+            width: 100%; padding: 12px 40px 12px 14px; border: none; border-radius: 14px;
+            font-size: 14px; outline: none; background: #fff; color: var(--text);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .search-icon { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: #666; font-size: 15px; }
 
-        .categories {
-            display: flex;
-            gap: 8px;
+        .container { max-width: 660px; margin: auto; padding: 14px 0 8px; }
+        .px { padding: 0 16px; }
+
+        /* 2-Row Horizontal Service Grid */
+        .services-grid {
+            display: grid;
+            grid-auto-flow: column;
+            grid-template-rows: repeat(2, auto);
+            gap: 10px;
             overflow-x: auto;
-            padding-bottom: 6px;
-            margin-bottom: 14px;
+            padding: 6px 16px 12px;
             scrollbar-width: none;
         }
-        .categories::-webkit-scrollbar { display: none; }
-        .cat-btn {
-            border: 1px solid var(--border);
-            background: var(--card);
-            color: var(--text);
-            padding: 8px 14px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            white-space: nowrap;
-            cursor: pointer;
+        .services-grid::-webkit-scrollbar { display: none; }
+        .service-tile {
+            width: 92px; background: var(--tile); border-radius: 14px;
+            padding: 10px 6px 8px; text-align: center; position: relative;
+            cursor: pointer; border: 1.5px solid transparent; transition: 0.15s;
         }
-        .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-        .section-title { font-size: 17px; font-weight: 800; margin-bottom: 12px; }
-
-        .restaurant-card {
-            background: var(--card);
-            border-radius: 16px;
-            overflow: hidden;
-            margin-bottom: 14px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            cursor: pointer;
-            transition: transform 0.15s ease;
+        .service-tile.active { border-color: var(--primary); background: #fff6f0; }
+        .service-emoji { font-size: 30px; line-height: 1.2; margin-bottom: 6px; display: block; }
+        .service-title { font-size: 12px; font-weight: 800; color: var(--text); }
+        .tag-badge {
+            position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+            font-size: 10px; font-weight: 800; color: #fff; padding: 1px 7px;
+            border-radius: 999px; white-space: nowrap;
         }
-        .restaurant-card:active { transform: scale(0.99); }
-        .restaurant-img { width: 100%; height: 155px; object-fit: cover; background: #e5e7eb; display: block; }
-        .restaurant-body { padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-        .restaurant-info h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-        .restaurant-info p { font-size: 13px; color: var(--muted); }
-        .badge {
-            background: #fff2eb;
-            color: var(--primary);
-            padding: 6px 10px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 800;
-            white-space: nowrap;
+        .tag-fast { background: #16a34a; }
+        .tag-new { background: #2563eb; }
+
+        /* Promo Carousel */
+        .promo-slider {
+            display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+            padding: 2px 16px 8px; scrollbar-width: none;
+        }
+        .promo-slider::-webkit-scrollbar { display: none; }
+        .promo-card {
+            min-width: 100%; scroll-snap-align: center;
+            background: linear-gradient(120deg, #f3ece6, #ffe7d6);
+            border-radius: 18px; padding: 18px; display: flex; justify-content: space-between;
+            align-items: center; gap: 12px; border: 1px solid #eadfd6;
+        }
+        .promo-badge {
+            display: inline-block; background: var(--primary); color: #fff;
+            font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px; margin-bottom: 6px;
+        }
+        .promo-card h3 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+        .promo-card p { font-size: 13px; color: #4b5563; }
+        .promo-art { font-size: 52px; flex-shrink: 0; }
+        .dots { display: flex; justify-content: center; gap: 6px; margin: 4px 0 14px; }
+        .dot { width: 7px; height: 7px; border-radius: 999px; background: #d1d5db; border: none; }
+        .dot.active { width: 18px; background: var(--text); }
+
+        /* Save More Section */
+        .section-title { font-size: 16px; font-weight: 900; margin: 6px 0 10px; }
+        .save-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .save-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 13px 12px; display: flex; justify-content: space-between; align-items: center;
+            font-weight: 800; font-size: 14px; cursor: pointer;
         }
 
-        .menu-header {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 14px;
-            margin-bottom: 14px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        /* Restaurants */
+        .rest-card {
+            background: var(--card); border-radius: 16px; overflow: hidden; margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer;
         }
-        .menu-header h2 { font-size: 19px; margin-bottom: 4px; }
-        .menu-header p { font-size: 13px; color: var(--muted); }
+        .rest-img { width: 100%; height: 150px; object-fit: cover; background: #e5e7eb; display: block; }
+        .rest-body { padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .rest-body h4 { font-size: 15px; font-weight: 800; margin-bottom: 3px; }
+        .rest-body p { font-size: 12px; color: var(--muted); }
+        .rating-pill { background: #fff3eb; color: var(--primary); padding: 5px 9px; border-radius: 9px; font-size: 12px; font-weight: 800; }
 
+        /* Menu View */
+        .btn-back { background: none; border: none; color: var(--primary); font-size: 14px; font-weight: 800; margin-bottom: 10px; cursor: pointer; }
+        .menu-banner { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
         .menu-item {
-            background: var(--card);
-            border-radius: 14px;
-            padding: 11px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+            background: var(--card); border-radius: 14px; padding: 11px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
         }
         .menu-left { display: flex; align-items: center; gap: 10px; }
-        .menu-img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: #e5e7eb; flex-shrink: 0; }
-        .menu-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
-        .menu-price { color: var(--primary); font-size: 14px; font-weight: 800; margin-top: 4px; display: inline-block; }
+        .menu-img { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; background: #e5e7eb; }
+        .btn-add { background: var(--primary); color: #fff; border: none; padding: 8px 13px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
 
-        .btn-add {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 9px 13px;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .btn-back {
-            background: none;
-            border: none;
-            color: var(--primary);
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 10px;
-            cursor: pointer;
-        }
+        /* Orders & Account Views */
+        .info-card { background: var(--card); border-radius: 16px; padding: 15px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .order-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+        .order-row:last-child { border-bottom: none; }
 
-        .cart-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #fff;
-            padding: 12px 16px;
-            box-shadow: 0 -4px 18px rgba(0,0,0,0.12);
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 200;
-            gap: 10px;
+        /* Floating Cart Bar */
+        .cart-float {
+            position: fixed; bottom: 108px; left: 16px; right: 16px; max-width: 628px; margin: auto;
+            background: #1c1c1e; color: #fff; border-radius: 14px; padding: 11px 14px;
+            display: none; justify-content: space-between; align-items: center; z-index: 190;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
         }
-        .cart-actions { display: flex; gap: 8px; }
-        .btn-cart-view {
-            background: #fff2eb;
-            color: var(--primary);
-            border: 1px solid var(--primary);
-            padding: 10px 13px;
-            border-radius: 11px;
-            font-weight: 800;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .btn-checkout {
-            background: var(--whatsapp);
-            color: #fff;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 11px;
-            font-weight: 800;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .btn-primary {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 11px 15px;
-            border-radius: 11px;
-            font-weight: 800;
-            font-size: 14px;
-            cursor: pointer;
-            width: 100%;
-        }
+        .cart-float button { background: var(--whatsapp); color: #fff; border: none; padding: 8px 13px; border-radius: 10px; font-weight: 800; cursor: pointer; }
 
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.55);
-            z-index: 300;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
+        /* Promo Strip + Bottom Nav */
+        .bottom-stack { position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: #fff; box-shadow: 0 -4px 16px rgba(0,0,0,0.08); }
+        .promo-strip {
+            background: var(--primary); color: #fff; padding: 7px 14px;
+            display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800;
         }
+        .promo-strip span { background: #2b0f4c; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+        .bottom-nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0 10px; }
+        .nav-btn {
+            background: none; border: none; color: #6b7280; font-size: 12px; font-weight: 700;
+            display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+        }
+        .nav-btn.active { color: var(--primary); font-weight: 900; }
+        .nav-ico { font-size: 20px; line-height: 1; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 400; justify-content: center; align-items: center; padding: 16px; }
         .modal.show { display: flex; }
-        .modal-content {
-            background: #fff;
-            padding: 20px;
-            border-radius: 18px;
-            width: 100%;
-            max-width: 440px;
-            max-height: 86vh;
-            overflow-y: auto;
+        .modal-box { background: #fff; width: 100%; max-width: 430px; border-radius: 18px; padding: 18px; max-height: 85vh; overflow-y: auto; }
+        .modal-box h3 { margin-bottom: 10px; font-size: 17px; }
+        .modal-box input, .modal-box textarea, .modal-box select {
+            width: 100%; padding: 10px 12px; margin-bottom: 9px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px;
         }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .btn-clear { background: none; border: none; color: #dc2626; font-size: 13px; font-weight: 700; cursor: pointer; }
-        .modal-content input, .modal-content textarea {
-            width: 100%;
-            padding: 11px;
-            margin-bottom: 10px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 14px;
-            outline: none;
-        }
-        .btn-gps {
-            width: 100%;
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px dashed #3b82f6;
-            padding: 11px;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 13px;
-            margin-bottom: 10px;
-            cursor: pointer;
-        }
-        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f1f5f9; gap: 8px; }
-        .qty-controls { display: flex; align-items: center; gap: 6px; }
-        .qty-btn { width: 28px; height: 28px; border: none; border-radius: 7px; font-weight: 800; background: #f3f4f6; cursor: pointer; }
-        .qty-btn.del { background: #fee2e2; color: #b91c1c; }
-        .summary-line { display: flex; justify-content: space-between; font-size: 14px; margin-top: 7px; color: var(--muted); }
-        .summary-line.total { font-size: 16px; font-weight: 800; color: var(--primary); margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); }
-        .empty-msg { color: var(--muted); font-size: 14px; padding: 14px 0; text-align: center; }
+        .btn-main { width: 100%; background: var(--primary); color: #fff; border: none; padding: 11px; border-radius: 11px; font-weight: 800; cursor: pointer; margin-bottom: 7px; }
+        .btn-wa { width: 100%; background: var(--whatsapp); color: #fff; border: none; padding: 11px; border-radius: 11px; font-weight: 800; cursor: pointer; margin-bottom: 7px; }
+        .btn-ghost { width: 100%; background: #f3f4f6; color: var(--text); border: none; padding: 10px; border-radius: 11px; font-weight: 700; cursor: pointer; }
         .toast {
-            position: fixed;
-            top: 76px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #111827;
-            color: #fff;
-            padding: 9px 16px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            z-index: 400;
-            display: none;
+            position: fixed; top: 115px; left: 50%; transform: translateX(-50%);
+            background: #111827; color: #fff; padding: 8px 15px; border-radius: 999px;
+            font-size: 12px; font-weight: 800; z-index: 500; display: none;
         }
     </style>
 </head>
 <body>
 
 <div class="splash" id="splash">
-    <div class="splash-logo">🍊 طلبات</div>
-    <div class="splash-sub">توصيل سريع إلى باب منزلك</div>
+    <div class="splash-logo">t</div>
+    <div style="font-size:15px;font-weight:700;">طلبات</div>
 </div>
 
-<header>
-    <div class="header-top">
-        <h1>🍊 طلبات</h1>
-        <div class="header-actions">
-            <span class="pill-fee" id="headerFee"></span>
-            <button class="btn-account" id="accountBtn" onclick="openAuthModal()">تسجيل الدخول</button>
+<header class="hero-header">
+    <div class="loc-row">
+        <button class="loc-btn" onclick="openAreaModal()">
+            <span>التوصيل إلى <strong id="areaText">جبل عمّان</strong> ⌄</span>
+        </button>
+        <div class="header-mini-btns">
+            <button class="mini-pill" onclick="detectGPS()">📍 GPS</button>
+            <button class="mini-pill" id="feePill"></button>
         </div>
     </div>
-    <input type="text" class="search-box" id="searchInput" placeholder="ابحث عن مطعم أو تصنيف..." oninput="renderRestaurants()">
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-box" id="searchInput" placeholder="ابحث عن قهوة أو مطعم..." oninput="renderRestaurants()">
+    </div>
 </header>
 
 <div class="toast" id="toast"></div>
 
-<div class="container">
-    <div class="location-strip">
-        <span id="locationLabel">📍 التوصيل إلى: لم يُحدَّد بعد</span>
-        <button onclick="getLocation(true)">تحديد الموقع</button>
-    </div>
+<main class="container">
+    <!-- TAB 1: HOME -->
+    <section id="tabHome">
+        <div id="restaurantsView">
+            <div class="services-grid" id="servicesGrid"></div>
 
-    <div id="restaurantsView">
-        <div class="categories" id="categoriesBar"></div>
-        <div class="section-title">المطاعم المتوفرة</div>
-        <div id="restaurantsList"></div>
-    </div>
+            <div class="promo-slider" id="promoSlider" onscroll="syncDots()">
+                <div class="promo-card">
+                    <div>
+                        <span class="promo-badge">طلبات بوكس</span>
+                        <h3>بدك تبعت إشي؟</h3>
+                        <p>بوصله بدقايق لأي مكان بالمدينة</p>
+                    </div>
+                    <div class="promo-art">📦</div>
+                </div>
+                <div class="promo-card">
+                    <div>
+                        <span class="promo-badge">عرض خاص</span>
+                        <h3>خصم حتى 30%</h3>
+                        <p>على أول طلب من المطاعم المشاركة</p>
+                    </div>
+                    <div class="promo-art">🍔</div>
+                </div>
+            </div>
+            <div class="dots" id="dots">
+                <button class="dot active" onclick="scrollPromo(0)"></button>
+                <button class="dot" onclick="scrollPromo(1)"></button>
+            </div>
 
-    <div id="menuView" style="display: none;">
-        <button class="btn-back" onclick="showRestaurants()">← الرجوع للمطاعم</button>
-        <div class="menu-header" id="menuHeader"></div>
-        <div id="menuList"></div>
-    </div>
-</div>
+            <div class="px">
+                <div class="section-title">استخدم ووفّر</div>
+                <div class="save-grid">
+                    <div class="save-card" onclick="showToast('رصيد المكافآت: 120 نقطة')">
+                        <span>المكافآت</span><span>🟠</span>
+                    </div>
+                    <div class="save-card" onclick="showToast('تم تفعيل قسيمة توصيل مخفّض')">
+                        <span>القسائم</span><span>🎟️</span>
+                    </div>
+                </div>
 
-<div class="cart-bar" id="cartBar">
+                <div class="section-title" id="restaurantsTitle">الأكثر طلباً</div>
+                <div id="restaurantsList"></div>
+            </div>
+        </div>
+
+        <div id="menuView" class="px" style="display:none;">
+            <button class="btn-back" onclick="closeMenu()">← الرجوع للرئيسية</button>
+            <div class="menu-banner" id="menuBanner"></div>
+            <div id="menuList"></div>
+        </div>
+    </section>
+
+    <!-- TAB 2: ORDERS -->
+    <section id="tabOrders" class="px" style="display:none;">
+        <div class="section-title">طلباتك السابقة</div>
+        <div class="info-card" id="ordersList"></div>
+    </section>
+
+    <!-- TAB 3: ACCOUNT -->
+    <section id="tabAccount" class="px" style="display:none;">
+        <div class="section-title">حسابي</div>
+        <div class="info-card" id="accountSummary"></div>
+        <button class="btn-main" onclick="openAuthModal()">تعديل بيانات الحساب</button>
+        <button class="btn-ghost" onclick="logoutUser()">تسجيل الخروج</button>
+    </section>
+</main>
+
+<!-- Floating Cart Bar -->
+<div class="cart-float" id="cartFloat">
     <div>
-        <strong id="cartCount">0 وجبات</strong><br>
-        <span id="cartTotal" style="color: var(--primary); font-weight: 800;">0</span>
+        <strong id="floatCount">0 وجبات</strong> • <span id="floatTotal">0</span>
     </div>
-    <div class="cart-actions">
-        <button class="btn-cart-view" onclick="openCartModal()">السلة</button>
-        <button class="btn-checkout" onclick="openCheckout()">إتمام الطلب</button>
+    <button onclick="openCartModal()">عرض السلة</button>
+</div>
+
+<!-- Promo Strip + Bottom Nav -->
+<div class="bottom-stack">
+    <div class="promo-strip">
+        <div><span>4 توصيلات مجانية</span> لفترة محدودة!</div>
+        <span>^</span>
+    </div>
+    <nav class="bottom-nav">
+        <button class="nav-btn active" id="navHome" onclick="switchTab('home')">
+            <span class="nav-ico">t</span><span>الرئيسية</span>
+        </button>
+        <button class="nav-btn" id="navOrders" onclick="switchTab('orders')">
+            <span class="nav-ico">🧾</span><span>طلباتك</span>
+        </button>
+        <button class="nav-btn" id="navAccount" onclick="switchTab('account')">
+            <span class="nav-ico">👤</span><span id="navAccountLabel">حسابك</span>
+        </button>
+    </nav>
+</div>
+
+<!-- Area Modal -->
+<div class="modal" id="areaModal">
+    <div class="modal-box">
+        <h3>اختر منطقة التوصيل</h3>
+        <select id="areaSelect">
+            <option>جبل عمّان</option>
+            <option>العبدلي</option>
+            <option>الصويفية</option>
+            <option>المزّة</option>
+            <option>وسط البلد</option>
+        </select>
+        <button class="btn-main" onclick="saveArea()">تأكيد المنطقة</button>
+        <button class="btn-ghost" onclick="detectGPS(); closeModal('areaModal')">تحديد تلقائي (GPS)</button>
     </div>
 </div>
 
-<!-- Auth / Login Modal -->
+<!-- Auth Modal -->
 <div class="modal" id="authModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>تسجيل الدخول إلى طلبات</h3>
-            <button class="btn-clear" onclick="closeAuthModal()">تخطي</button>
-        </div>
-        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
-            سجّل بياناتك لحفظها تلقائياً عند إتمام الطلبات، أو تابع كزائر.
-        </p>
-        <input type="text" id="authName" placeholder="الاسم الكامل">
-        <input type="tel" id="authPhone" placeholder="رقم الموبايل">
-        <input type="text" id="authAddress" placeholder="العنوان الافتراضي (اختياري)">
-        <button class="btn-primary" onclick="saveUser()">حفظ والمتابعة</button>
-        <button class="btn-back" id="logoutBtn" style="width: 100%; margin-top: 10px; color: #dc2626; display: none;" onclick="logoutUser()">تسجيل الخروج</button>
+    <div class="modal-box">
+        <h3>تسجيل الدخول</h3>
+        <input id="authName" placeholder="الاسم الكامل">
+        <input id="authPhone" type="tel" placeholder="رقم الموبايل">
+        <input id="authAddress" placeholder="العنوان التفصيلي">
+        <button class="btn-main" onclick="saveUser()">حفظ</button>
+        <button class="btn-ghost" onclick="closeModal('authModal')">متابعة كزائر</button>
     </div>
 </div>
 
-<!-- Cart Modal -->
+<!-- Cart & Checkout Modal -->
 <div class="modal" id="cartModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>سلة الطلبات</h3>
-            <button class="btn-clear" onclick="clearCart()">تفريغ السلة</button>
-        </div>
-        <div id="cartItemsList"></div>
-        <div id="cartSummary"></div>
-        <button class="btn-checkout" id="proceedBtn" style="width: 100%; margin-top: 14px;" onclick="closeCartModal(); openCheckout();">متابعة لتأكيد الطلب</button>
-        <button class="btn-back" style="width: 100%; margin-top: 8px;" onclick="closeCartModal()">إغلاق</button>
-    </div>
-</div>
-
-<!-- Checkout Modal -->
-<div class="modal" id="checkoutModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>تأكيد الطلب</h3>
-            <button class="btn-clear" onclick="closeCheckout()">إغلاق</button>
-        </div>
-        <input type="text" id="customerName" placeholder="الاسم الكامل">
-        <input type="tel" id="customerPhone" placeholder="رقم الموبايل">
-        <textarea id="customerAddress" rows="2" placeholder="الحي، الشارع، رقم البناء"></textarea>
-        <textarea id="orderNotes" rows="2" placeholder="ملاحظات إضافية (اختياري: بدون مخلل، طابق ثالث...)"></textarea>
-        <button type="button" class="btn-gps" id="gpsBtn" onclick="getLocation(false)">📍 تحديد موقعي تلقائياً (GPS)</button>
-        <button class="btn-checkout" style="width: 100%; margin-bottom: 8px;" onclick="sendToWhatsApp()">إرسال الطلب عبر واتساب</button>
-        <button class="btn-back" style="width: 100%; margin: 0;" onclick="closeCheckout()">رجوع</button>
+    <div class="modal-box">
+        <h3>سلة الطلبات</h3>
+        <div id="cartItems"></div>
+        <div id="cartTotals" style="margin:10px 0;font-size:14px;"></div>
+        <input id="chkName" placeholder="الاسم الكامل">
+        <input id="chkPhone" type="tel" placeholder="رقم الموبايل">
+        <textarea id="chkAddress" rows="2" placeholder="العنوان بالتفصيل"></textarea>
+        <button class="btn-wa" onclick="sendOrderWhatsApp()">إرسال الطلب عبر واتساب</button>
+        <button class="btn-ghost" onclick="clearCart()">تفريغ السلة</button>
+        <button class="btn-ghost" style="margin-top:6px;" onclick="closeModal('cartModal')">إغلاق</button>
     </div>
 </div>
 
 <script>
-    const WHATSAPP_NUMBER = "963945059784"; // غيّره لرقمك مع رمز الدولة بدون +
-    const CURRENCY = "ل.س";
-    const DELIVERY_FEE = 50;
+    const WHATSAPP_NUMBER = "962700000000"; // غيّره لرقمك مع رمز الدولة بدون +
+    const CURRENCY = "د.أ";
+    const DELIVERY_FEE = 1.5;
 
-    const CATEGORIES = ["الكل", "برغر", "شاورما", "بيتزا", "حلويات"];
+    const SERVICES = [
+        { key: "الكل", title: "المطاعم", emoji: "🍔", tag: "" },
+        { key: "مارت", title: "طلبات مارت", emoji: "🛒", tag: "سريع", tagType: "tag-fast" },
+        { key: "بقالة", title: "البقالة", emoji: "🛍️", tag: "" },
+        { key: "صحة", title: "الصحة", emoji: "🧴", tag: "" },
+        { key: "تبرع", title: "تبرع", emoji: "❤️", tag: "" },
+        { key: "متاجر", title: "المتاجر", emoji: "💐", tag: "" },
+        { key: "جمال", title: "الجمال", emoji: "💄", tag: "جديد", tagType: "tag-new" },
+        { key: "حلويات", title: "الحلويات", emoji: "🍰", tag: "" }
+    ];
 
-    const restaurants = [
+    const RESTAURANTS = [
         {
-            id: 1,
-            name: "برغر هاوس",
-            category: "برغر",
-            subtitle: "برغر • وجبات سريعة",
-            time: "25 - 35 دقيقة",
-            rating: "⭐ 4.8",
-            image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop",
+            id: 1, name: "برغر هاوس", cat: "الكل", sub: "برغر • قهوة ووجبات", time: "25-35 د", rating: "⭐ 4.8",
+            img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop",
             menu: [
-                { id: 101, name: "وجبة تشيز برغر", desc: "لحم بقري مشوي مع جبنة شيدر وبطاطا", price: 4.5, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300&auto=format&fit=crop" },
-                { id: 102, name: "دبل كرسبي تشيكن", desc: "قطعتان دجاج مقرمش مع صوص خاص", price: 5.25, image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=300&auto=format&fit=crop" }
+                { id: 11, name: "تشيز برغر", price: 4.5, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300&auto=format&fit=crop" },
+                { id: 12, name: "لاتيه مثلّج", price: 2.75, img: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=300&auto=format&fit=crop" }
             ]
         },
         {
-            id: 2,
-            name: "شاورما البلد",
-            category: "شاورما",
-            subtitle: "شاورما • شرقي",
-            time: "20 - 30 دقيقة",
-            rating: "⭐ 4.9",
-            image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&auto=format&fit=crop",
+            id: 2, name: "طلبات مارت السريع", cat: "مارت", sub: "مشروبات • سناكس • قهوة", time: "15-25 د", rating: "⭐ 4.9",
+            img: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop",
             menu: [
-                { id: 201, name: "ساندويش شاورما دجاج", desc: "خبز صاج مع ثومية ومخلل", price: 2.5, image: "https://images.unsplash.com/photo-1642783944285-c30b4d72c6df?w=300&auto=format&fit=crop" },
-                { id: 202, name: "وجبة عربي دبل", desc: "مقطّعة مع بطاطا ومقبلات", price: 6.0, image: "https://images.unsplash.com/photo-1544025162-d76694265947?w=300&auto=format&fit=crop" }
+                { id: 21, name: "قهوة باردة جاهزة", price: 2.0, img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=300&auto=format&fit=crop" }
             ]
         },
         {
-            id: 3,
-            name: "بيتزا نابولي",
-            category: "بيتزا",
-            subtitle: "بيتزا • إيطالي",
-            time: "30 - 40 دقيقة",
-            rating: "⭐ 4.7",
-            image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop",
+            id: 3, name: "حلويات الشام", cat: "حلويات", sub: "كنافة • بقلاوة", time: "20-30 د", rating: "⭐ 4.9",
+            img: "https://images.unsplash.com/photo-1579372786545-d24232daf58c?w=800&auto=format&fit=crop",
             menu: [
-                { id: 301, name: "بيتزا مارغريتا وسط", desc: "صلصة طماطم طازجة وموزاريلا", price: 5.5, image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop" }
-            ]
-        },
-        {
-            id: 4,
-            name: "حلويات الشام",
-            category: "حلويات",
-            subtitle: "حلويات • كنافة",
-            time: "20 - 30 دقيقة",
-            rating: "⭐ 4.9",
-            image: "https://images.unsplash.com/photo-1579372786545-d24232daf58c?w=800&auto=format&fit=crop",
-            menu: [
-                { id: 401, name: "كنافة خشنة (كيلو)", desc: "جبن مطاطي وقطر خفيف", price: 8.0, image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=300&auto=format&fit=crop" }
+                { id: 31, name: "كنافة خشنة", price: 8.0, img: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=300&auto=format&fit=crop" }
             ]
         }
     ];
 
-    let activeCategory = "الكل";
-    let userLocationUrl = "";
-    let userProfile = loadUser();
-    let cartState = loadCartState();
+    let activeCat = "الكل";
+    let gpsUrl = "";
+    let user = JSON.parse(localStorage.getItem("tl_user") || "null");
+    let orders = JSON.parse(localStorage.getItem("tl_orders") || "[]");
+    let cart = JSON.parse(localStorage.getItem("tl_cart") || '{"rest":"","items":[]}');
 
-    function loadUser() {
-        try { return JSON.parse(localStorage.getItem("talabat_user")) || null; } catch (e) { return null; }
-    }
-    function saveUser() {
-        const name = document.getElementById("authName").value.trim();
-        const phone = document.getElementById("authPhone").value.trim();
-        const address = document.getElementById("authAddress").value.trim();
-        if (!name || !phone) return alert("الرجاء إدخال الاسم ورقم الموبايل");
-        userProfile = { name, phone, address };
-        try { localStorage.setItem("talabat_user", JSON.stringify(userProfile)); } catch (e) {}
-        updateAccountUI();
-        closeAuthModal();
-        showToast(`أهلاً ${name}`);
-    }
-    function logoutUser() {
-        userProfile = null;
-        try { localStorage.removeItem("talabat_user"); } catch (e) {}
-        updateAccountUI();
-        closeAuthModal();
-        showToast("تم تسجيل الخروج");
-    }
-    function updateAccountUI() {
-        const btn = document.getElementById("accountBtn");
-        const logoutBtn = document.getElementById("logoutBtn");
-        if (userProfile && userProfile.name) {
-            btn.textContent = `👤 ${userProfile.name.split(" ")[0]}`;
-            logoutBtn.style.display = "block";
-        } else {
-            btn.textContent = "تسجيل الدخول";
-            logoutBtn.style.display = "none";
-        }
-    }
-    function openAuthModal() {
-        document.getElementById("authName").value = userProfile?.name || "";
-        document.getElementById("authPhone").value = userProfile?.phone || "";
-        document.getElementById("authAddress").value = userProfile?.address || "";
-        document.getElementById("authModal").classList.add("show");
-    }
-    function closeAuthModal() { document.getElementById("authModal").classList.remove("show"); }
-
-    function loadCartState() {
-        try {
-            const raw = JSON.parse(localStorage.getItem("talabat_state"));
-            if (raw && Array.isArray(raw.items)) {
-                return { restaurantId: raw.restaurantId || null, restaurantName: raw.restaurantName || "", items: raw.items };
-            }
-        } catch (e) {}
-        return { restaurantId: null, restaurantName: "", items: [] };
-    }
-    function saveCartState() {
-        try { localStorage.setItem("talabat_state", JSON.stringify(cartState)); } catch (e) {}
-    }
+    const fmt = v => `${Number(v).toFixed(2)} ${CURRENCY}`;
+    const openModal = id => document.getElementById(id).classList.add("show");
+    const closeModal = id => document.getElementById(id).classList.remove("show");
 
     function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.style.display = "block";
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 1800);
+        const t = document.getElementById("toast");
+        t.textContent = msg; t.style.display = "block";
+        clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 1700);
     }
 
-    const formatPrice = v => `${Number(v).toFixed(2)} ${CURRENCY}`;
-    const getSubtotal = () => cartState.items.reduce((s, i) => s + i.price * i.qty, 0);
-
-    function renderCategories() {
-        const bar = document.getElementById("categoriesBar");
-        bar.innerHTML = CATEGORIES.map(cat => `
-            <button class="cat-btn ${cat === activeCategory ? "active" : ""}" onclick="selectCategory('${cat}')">${cat}</button>
+    function renderServices() {
+        document.getElementById("servicesGrid").innerHTML = SERVICES.map(s => `
+            <div class="service-tile ${activeCat === s.key ? "active" : ""}" onclick="selectCat('${s.key}','${s.title}')">
+                ${s.tag ? `<span class="tag-badge ${s.tagType}">${s.tag}</span>` : ""}
+                <span class="service-emoji">${s.emoji}</span>
+                <div class="service-title">${s.title}</div>
+            </div>
         `).join("");
     }
-    function selectCategory(cat) {
-        activeCategory = cat;
-        renderCategories();
+
+    function selectCat(key, title) {
+        activeCat = key;
+        document.getElementById("restaurantsTitle").textContent = key === "الكل" ? "الأكثر طلباً" : title;
+        renderServices();
         renderRestaurants();
     }
 
     function renderRestaurants() {
         const q = document.getElementById("searchInput").value.trim().toLowerCase();
-        const filtered = restaurants.filter(r => {
-            const matchesCat = activeCategory === "الكل" || r.category === activeCategory;
-            const matchesQuery = !q || r.name.toLowerCase().includes(q) || r.subtitle.toLowerCase().includes(q) || r.category.toLowerCase().includes(q);
-            return matchesCat && matchesQuery;
-        });
-
-        const container = document.getElementById("restaurantsList");
-        if (!filtered.length) {
-            container.innerHTML = `<p class="empty-msg">لا توجد مطاعم مطابقة للبحث أو التصنيف.</p>`;
-            return;
-        }
-        container.innerHTML = filtered.map(r => `
-            <div class="restaurant-card" onclick="openMenu(${r.id})">
-                <img class="restaurant-img" src="${r.image}" alt="${r.name}" loading="lazy" onerror="this.style.background='#e5e7eb'">
-                <div class="restaurant-body">
-                    <div class="restaurant-info">
-                        <h3>${r.name}</h3>
-                        <p>${r.subtitle} • ${r.time}</p>
-                    </div>
-                    <div class="badge">${r.rating}</div>
+        const list = RESTAURANTS.filter(r =>
+            (activeCat === "الكل" || r.cat === activeCat || q) &&
+            (!q || r.name.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q))
+        );
+        document.getElementById("restaurantsList").innerHTML = (list.length ? list : RESTAURANTS).map(r => `
+            <div class="rest-card" onclick="openMenu(${r.id})">
+                <img class="rest-img" src="${r.img}" alt="${r.name}" loading="lazy">
+                <div class="rest-body">
+                    <div><h4>${r.name}</h4><p>${r.sub} • ${r.time}</p></div>
+                    <span class="rating-pill">${r.rating}</span>
                 </div>
             </div>
         `).join("");
     }
 
     function openMenu(id) {
-        const rest = restaurants.find(r => r.id === id);
-        if (!rest) return;
+        const r = RESTAURANTS.find(x => x.id === id);
+        if (!r) return;
         document.getElementById("restaurantsView").style.display = "none";
         document.getElementById("menuView").style.display = "block";
-        document.getElementById("menuHeader").innerHTML = `
-            <h2>${rest.name}</h2>
-            <p>${rest.rating} • ${rest.subtitle} • التوصيل: ${rest.time} • رسوم التوصيل ${formatPrice(DELIVERY_FEE)}</p>
-        `;
-        document.getElementById("menuList").innerHTML = rest.menu.map(item => `
+        document.getElementById("menuBanner").innerHTML = `<h3>${r.name}</h3><p style="font-size:12px;color:#6b7280;">${r.rating} • ${r.time} • توصيل ${fmt(DELIVERY_FEE)}</p>`;
+        document.getElementById("menuList").innerHTML = r.menu.map(m => `
             <div class="menu-item">
                 <div class="menu-left">
-                    <img class="menu-img" src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.background='#e5e7eb'">
-                    <div>
-                        <strong>${item.name}</strong>
-                        <div class="menu-desc">${item.desc || ""}</div>
-                        <span class="menu-price">${formatPrice(item.price)}</span>
-                    </div>
+                    <img class="menu-img" src="${m.img}" alt="${m.name}">
+                    <div><strong>${m.name}</strong><br><span style="color:var(--primary);font-weight:800;">${fmt(m.price)}</span></div>
                 </div>
-                <button class="btn-add" onclick="addToCart(${rest.id}, '${rest.name.replace(/'/g, "\\'")}', ${item.id}, '${item.name.replace(/'/g, "\\'")}', ${item.price})">إضافة +</button>
+                <button class="btn-add" onclick="addItem('${r.name.replace(/'/g,"\\'")}',${m.id},'${m.name.replace(/'/g,"\\'")}',${m.price})">إضافة +</button>
             </div>
         `).join("");
-        window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function showRestaurants() {
+    function closeMenu() {
         document.getElementById("menuView").style.display = "none";
         document.getElementById("restaurantsView").style.display = "block";
     }
 
-    function addToCart(restId, restName, itemId, itemName, price) {
-        if (cartState.items.length && cartState.restaurantId !== restId) {
-            const ok = confirm(`السلة تحتوي على طلبات من "${cartState.restaurantName}". هل تريد تفريغها والبدء بطلب من "${restName}"؟`);
-            if (!ok) return;
-            cartState.items = [];
+    function addItem(rest, id, name, price) {
+        if (cart.items.length && cart.rest !== rest) {
+            if (!confirm(`تبديل السلة إلى ${rest}؟`)) return;
+            cart.items = [];
         }
-        cartState.restaurantId = restId;
-        cartState.restaurantName = restName;
-        const existing = cartState.items.find(i => i.id === itemId);
-        if (existing) existing.qty++;
-        else cartState.items.push({ id: itemId, name: itemName, price, qty: 1 });
-        saveCartState();
-        updateCartBar();
-        showToast(`تمت إضافة ${itemName}`);
+        cart.rest = rest;
+        const ex = cart.items.find(i => i.id === id);
+        ex ? ex.qty++ : cart.items.push({ id, name, price, qty: 1 });
+        saveCart(); updateCartBar(); showToast(`أُضيف ${name}`);
     }
+    function saveCart() { localStorage.setItem("tl_cart", JSON.stringify(cart)); }
+    function clearCart() { cart = { rest: "", items: [] }; saveCart(); updateCartBar(); renderCartModal(); }
 
-    function changeQty(id, delta) {
-        const item = cartState.items.find(i => i.id === id);
-        if (!item) return;
-        item.qty += delta;
-        if (item.qty <= 0) cartState.items = cartState.items.filter(i => i.id !== id);
-        if (!cartState.items.length) cartState.restaurantId = cartState.restaurantName = null;
-        saveCartState();
-        updateCartBar();
-        renderCartModal();
-    }
-    function removeItem(id) {
-        cartState.items = cartState.items.filter(i => i.id !== id);
-        if (!cartState.items.length) cartState.restaurantId = cartState.restaurantName = null;
-        saveCartState();
-        updateCartBar();
-        renderCartModal();
-    }
-    function clearCart() {
-        cartState = { restaurantId: null, restaurantName: "", items: [] };
-        saveCartState();
-        updateCartBar();
-        renderCartModal();
-    }
     function updateCartBar() {
-        const bar = document.getElementById("cartBar");
-        const count = cartState.items.reduce((s, i) => s + i.qty, 0);
-        if (!count) { bar.style.display = "none"; return; }
+        const bar = document.getElementById("cartFloat");
+        const count = cart.items.reduce((s, i) => s + i.qty, 0);
+        if (!count) return bar.style.display = "none";
+        const sub = cart.items.reduce((s, i) => s + i.price * i.qty, 0);
         bar.style.display = "flex";
-        document.getElementById("cartCount").textContent = `${count} وجبات • ${cartState.restaurantName}`;
-        document.getElementById("cartTotal").textContent = formatPrice(getSubtotal() + DELIVERY_FEE);
+        document.getElementById("floatCount").textContent = `${count} وجبات`;
+        document.getElementById("floatTotal").textContent = fmt(sub + DELIVERY_FEE);
     }
 
-    function openCartModal() { renderCartModal(); document.getElementById("cartModal").classList.add("show"); }
-    function closeCartModal() { document.getElementById("cartModal").classList.remove("show"); }
-
+    function openCartModal() {
+        document.getElementById("chkName").value = user?.name || "";
+        document.getElementById("chkPhone").value = user?.phone || "";
+        document.getElementById("chkAddress").value = user?.address || document.getElementById("areaText").textContent;
+        renderCartModal(); openModal("cartModal");
+    }
     function renderCartModal() {
-        const list = document.getElementById("cartItemsList");
-        const summary = document.getElementById("cartSummary");
-        const proceedBtn = document.getElementById("proceedBtn");
-        if (!cartState.items.length) {
-            list.innerHTML = `<p class="empty-msg">السلة فارغة</p>`;
-            summary.innerHTML = "";
-            proceedBtn.style.display = "none";
-            return;
-        }
-        proceedBtn.style.display = "block";
-        list.innerHTML = cartState.items.map(i => `
-            <div class="cart-item">
-                <div>
-                    <strong>${i.name}</strong><br>
-                    <small style="color: var(--muted);">${formatPrice(i.price * i.qty)}</small>
-                </div>
-                <div class="qty-controls">
-                    <button class="qty-btn" onclick="changeQty(${i.id}, -1)">-</button>
-                    <span>${i.qty}</span>
-                    <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
-                    <button class="qty-btn del" onclick="removeItem(${i.id})">✕</button>
-                </div>
-            </div>
-        `).join("");
-        const sub = getSubtotal();
-        summary.innerHTML = `
-            <div class="summary-line"><span>المطعم</span><span>${cartState.restaurantName}</span></div>
-            <div class="summary-line"><span>المجموع الفرعي</span><span>${formatPrice(sub)}</span></div>
-            <div class="summary-line"><span>رسوم التوصيل</span><span>${formatPrice(DELIVERY_FEE)}</span></div>
-            <div class="summary-line total"><span>الإجمالي النهائي</span><span>${formatPrice(sub + DELIVERY_FEE)}</span></div>
-        `;
+        document.getElementById("cartItems").innerHTML = cart.items.length
+            ? cart.items.map(i => `<div class="order-row"><span>${i.name} ×${i.qty}</span><strong>${fmt(i.price * i.qty)}</strong></div>`).join("")
+            : `<p style="color:#6b7280;padding:8px 0;">السلة فارغة</p>`;
+        const sub = cart.items.reduce((s, i) => s + i.price * i.qty, 0);
+        document.getElementById("cartTotals").innerHTML = cart.items.length
+            ? `المجموع: ${fmt(sub)} + توصيل ${fmt(DELIVERY_FEE)} = <strong>${fmt(sub + DELIVERY_FEE)}</strong>` : "";
     }
 
-    function openCheckout() {
-        if (!cartState.items.length) return;
-        document.getElementById("customerName").value = userProfile?.name || "";
-        document.getElementById("customerPhone").value = userProfile?.phone || "";
-        if (userProfile?.address && !document.getElementById("customerAddress").value) {
-            document.getElementById("customerAddress").value = userProfile.address;
-        }
-        document.getElementById("checkoutModal").classList.add("show");
-    }
-    function closeCheckout() { document.getElementById("checkoutModal").classList.remove("show"); }
-
-    function getLocation(updateStripOnly) {
-        const btn = document.getElementById("gpsBtn");
-        const label = document.getElementById("locationLabel");
-        if (!navigator.geolocation) return alert("جهازك لا يدعم تحديد الموقع");
-        if (btn) btn.textContent = "⏳ جاري تحديد موقعك...";
-        label.textContent = "⏳ جاري تحديد الموقع...";
-        navigator.geolocation.getCurrentPosition(
-            p => {
-                const lat = p.coords.latitude.toFixed(5);
-                const lng = p.coords.longitude.toFixed(5);
-                userLocationUrl = `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;
-                label.textContent = `📍 الموقع محدّد (${lat}, ${lng})`;
-                if (btn) btn.textContent = "✅ تم تحديد الموقع بنجاح";
-                if (!updateStripOnly) showToast("تم إرفاق موقع GPS");
-            },
-            () => {
-                label.textContent = "📍 التوصيل إلى: تعذر تحديد الموقع";
-                if (btn) btn.textContent = "📍 تحديد موقعي تلقائياً (GPS)";
-                alert("تعذر تحديد الموقع، تأكد من تفعيل GPS.");
-            }
-        );
-    }
-
-    function sendToWhatsApp() {
-        if (!cartState.items.length) return alert("السلة فارغة");
-        const name = document.getElementById("customerName").value.trim();
-        const phone = document.getElementById("customerPhone").value.trim();
-        const address = document.getElementById("customerAddress").value.trim();
-        const notes = document.getElementById("orderNotes").value.trim();
-        if (!name || !phone || !address) return alert("الرجاء تعبئة الاسم ورقم الموبايل والعنوان");
-
-        const sub = getSubtotal();
+    function sendOrderWhatsApp() {
+        if (!cart.items.length) return alert("السلة فارغة");
+        const name = chkName.value.trim(), phone = chkPhone.value.trim(), addr = chkAddress.value.trim();
+        if (!name || !phone || !addr) return alert("أكمل بيانات التوصيل");
+        const sub = cart.items.reduce((s, i) => s + i.price * i.qty, 0);
         const total = sub + DELIVERY_FEE;
-        const itemsText = cartState.items.map((i, idx) => `${idx + 1}. ${i.name} ×${i.qty} - ${formatPrice(i.price * i.qty)}`).join("\n");
-
-        let msg = `*طلب جديد - طلبات*\n`;
-        msg += `المطعم: ${cartState.restaurantName}\n`;
-        msg += `الاسم: ${name}\n`;
-        msg += `رقم الزبون: ${phone}\n`;
-        msg += `العنوان: ${address}\n`;
-        if (notes) msg += `ملاحظات: ${notes}\n`;
-        if (userLocationUrl) msg += `الموقع: ${userLocationUrl}\n`;
-        msg += `\n*الطلبات:*\n${itemsText}\n`;
-        msg += `المجموع الفرعي: ${formatPrice(sub)}\n`;
-        msg += `رسوم التوصيل: ${formatPrice(DELIVERY_FEE)}\n`;
-        msg += `*الإجمالي النهائي: ${formatPrice(total)}*`;
-
+        const lines = cart.items.map((i, idx) => `${idx + 1}. ${i.name} ×${i.qty}`).join("\n");
+        let msg = `*طلب جديد - طلبات*\nالمطعم: ${cart.rest}\nالاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${addr}\n`;
+        if (gpsUrl) msg += `الموقع: ${gpsUrl}\n`;
+        msg += `\n${lines}\nالإجمالي: ${fmt(total)}`;
+        orders.unshift({ date: new Date().toLocaleString("ar"), rest: cart.rest, total: fmt(total) });
+        localStorage.setItem("tl_orders", JSON.stringify(orders));
+        renderOrders();
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    document.getElementById("headerFee").textContent = `توصيل ${formatPrice(DELIVERY_FEE)}`;
-    updateAccountUI();
-    renderCategories();
-    renderRestaurants();
-    updateCartBar();
+    function switchTab(tab) {
+        tabHome.style.display = tab === "home" ? "block" : "none";
+        tabOrders.style.display = tab === "orders" ? "block" : "none";
+        tabAccount.style.display = tab === "account" ? "block" : "none";
+        navHome.classList.toggle("active", tab === "home");
+        navOrders.classList.toggle("active", tab === "orders");
+        navAccount.classList.toggle("active", tab === "account");
+    }
 
-    setTimeout(() => {
-        const splash = document.getElementById("splash");
-        splash.classList.add("hide");
-        setTimeout(() => splash.remove(), 380);
-        if (!userProfile) openAuthModal();
-    }, 850);
+    function renderOrders() {
+        ordersList.innerHTML = orders.length
+            ? orders.map(o => `<div class="order-row"><div><strong>${o.rest}</strong><br><small style="color:#6b7280;">${o.date}</small></div><strong>${o.total}</strong></div>`).join("")
+            : `<p style="color:#6b7280;">لا توجد طلبات سابقة بعد.</p>`;
+    }
+
+    function openAreaModal() { openModal("areaModal"); }
+    function saveArea() { areaText.textContent = areaSelect.value; closeModal("areaModal"); }
+    function detectGPS() {
+        if (!navigator.geolocation) return showToast("GPS غير مدعوم");
+        showToast("جاري تحديد الموقع...");
+        navigator.geolocation.getCurrentPosition(p => {
+            gpsUrl = `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;
+            areaText.textContent = "موقعي الحالي";
+            showToast("تم تحديد الموقع");
+        }, () => showToast("تعذر تحديد الموقع"));
+    }
+
+    function openAuthModal() {
+        authName.value = user?.name || ""; authPhone.value = user?.phone || ""; authAddress.value = user?.address || "";
+        openModal("authModal");
+    }
+    function saveUser() {
+        if (!authName.value.trim() || !authPhone.value.trim()) return alert("أدخل الاسم والموبايل");
+        user = { name: authName.value.trim(), phone: authPhone.value.trim(), address: authAddress.value.trim() };
+        localStorage.setItem("tl_user", JSON.stringify(user));
+        syncAccount(); closeModal("authModal");
+    }
+    function logoutUser() { user = null; localStorage.removeItem("tl_user"); syncAccount(); }
+    function syncAccount() {
+        navAccountLabel.textContent = user ? user.name.split(" ")[0] : "حسابك";
+        accountSummary.innerHTML = user
+            ? `<p><strong>الاسم:</strong> ${user.name}</p><p><strong>الموبايل:</strong> ${user.phone}</p><p><strong>العنوان:</strong> ${user.address || "غير محدد"}</p>`
+            : `<p style="color:#6b7280;">أنت تتصفح كزائر.</p>`;
+    }
+
+    function scrollPromo(i) { promoSlider.scrollTo({ left: i * promoSlider.clientWidth, behavior: "smooth" }); }
+    function syncDots() {
+        const idx = Math.round(promoSlider.scrollLeft / Math.max(1, promoSlider.clientWidth));
+        document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+    }
+
+    feePill.textContent = `توصيل ${fmt(DELIVERY_FEE)}`;
+    renderServices(); renderRestaurants(); renderOrders(); syncAccount(); updateCartBar();
+    setTimeout(() => { splash.classList.add("hide"); setTimeout(() => splash.remove(), 350); }, 700);
 </script>
 </body>
 </html>
