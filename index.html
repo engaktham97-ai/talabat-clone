@@ -85,9 +85,9 @@
     </div>
 </div>
 <script>
-    const WHATSAPP_NUMBER = "963945059784"; // غيّره لرقمك مع رمز الدولة بدون +
-    const CURRENCY = "ل.س";
-    const DELIVERY_FEE = 50;
+    const WHATSAPP_NUMBER = "962700000000"; // غيّره لرقمك مع رمز الدولة بدون +
+    const CURRENCY = "د.أ";
+    const DELIVERY_FEE = 1.5;
 
     const restaurants = [
         {
@@ -114,4 +114,137 @@
             ]
         },
         {
-            id: 4, name: "حلويات الشام", category: "حلويات • كنافة", time: "20 - 30 دقيقة", rating: "⭐ 
+            id: 4, name: "حلويات الشام", category: "حلويات • كنافة", time: "20 - 30 دقيقة", rating: "⭐ 4.9",
+            image: "https://images.unsplash.com/photo-1579372786545-d24232daf58c?w=800&auto=format&fit=crop",
+            menu: [
+                { id: 401, name: "كنافة خشنة (كيلو)", price: 8.0, image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=300&auto=format&fit=crop" }
+            ]
+        }
+    ];
+
+    function loadCart() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem("talabat_cart"));
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    let cart = loadCart();
+    let userLocationUrl = "";
+    const saveCart = () => {
+        try { localStorage.setItem("talabat_cart", JSON.stringify(cart)); } catch (e) {}
+    };
+    const formatPrice = v => `${Number(v).toFixed(2)} ${CURRENCY}`;
+    const getSubtotal = () => cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+    function renderRestaurants(list) {
+        const container = document.getElementById("restaurantsList");
+        if (!container) return;
+        if (!list.length) {
+            container.innerHTML = "<p style='color:#666;'>لا توجد مطاعم مطابقة</p>";
+            return;
+        }
+        container.innerHTML = list.map(r => `
+            <div class="restaurant-card" onclick="openMenu(${r.id})">
+                <img class="restaurant-img" src="${r.image}" alt="${r.name}" loading="lazy" onerror="this.style.background='#e5e7eb'">
+                <div class="restaurant-body">
+                    <div class="restaurant-info"><h3>${r.name}</h3><p>${r.category} • ${r.time}</p></div>
+                    <div class="badge">${r.rating}</div>
+                </div>
+            </div>`).join("");
+    }
+    function filterRestaurants() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        renderRestaurants(restaurants.filter(r => r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)));
+    }
+    function openMenu(id) {
+        const rest = restaurants.find(r => r.id === id);
+        if (!rest) return;
+        document.getElementById("restaurantsView").style.display = "none";
+        document.getElementById("menuView").style.display = "block";
+        document.getElementById("selectedRestaurantName").innerText = rest.name;
+        document.getElementById("menuList").innerHTML = rest.menu.map(item => `
+            <div class="menu-item">
+                <div class="menu-left">
+                    <img class="menu-img" src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.background='#e5e7eb'">
+                    <div><strong>${item.name}</strong><br><span style="color: var(--primary); font-size: 14px;">${formatPrice(item.price)}</span></div>
+                </div>
+                <button class="btn-add" onclick="addToCart(${item.id}, '${item.name.replace(/'/g, "\\'")}', ${item.price})">إضافة +</button>
+            </div>`).join("");
+    }
+    function showRestaurants() {
+        document.getElementById("menuView").style.display = "none";
+        document.getElementById("restaurantsView").style.display = "block";
+    }
+    function addToCart(id, name, price) {
+        const ex = cart.find(i => i.id === id);
+        ex ? ex.qty++ : cart.push({ id, name, price, qty: 1 });
+        saveCart(); updateCartBar();
+    }
+    function changeQty(id, d) {
+        const it = cart.find(i => i.id === id);
+        if (!it) return;
+        it.qty += d;
+        if (it.qty <= 0) cart = cart.filter(i => i.id !== id);
+        saveCart(); updateCartBar(); renderCartModal();
+    }
+    function removeItem(id) { cart = cart.filter(i => i.id !== id); saveCart(); updateCartBar(); renderCartModal(); }
+    function updateCartBar() {
+        const bar = document.getElementById("cartBar");
+        const qty = cart.reduce((s, i) => s + i.qty, 0);
+        if (!qty) return bar.style.display = "none";
+        bar.style.display = "flex";
+        document.getElementById("cartCount").innerText = `${qty} وجبات`;
+        document.getElementById("cartTotal").innerText = formatPrice(getSubtotal() + DELIVERY_FEE);
+    }
+    function openCartModal() { renderCartModal(); document.getElementById("cartModal").style.display = "flex"; }
+    function closeCartModal() { document.getElementById("cartModal").style.display = "none"; }
+    function renderCartModal() {
+        const list = document.getElementById("cartItemsList"), summary = document.getElementById("cartSummary");
+        if (!cart.length) { list.innerHTML = "<p style='color:#666;'>السلة فارغة</p>"; summary.innerHTML = ""; return; }
+        list.innerHTML = cart.map(i => `
+            <div class="cart-item">
+                <div><strong>${i.name}</strong><br><small style="color:#666;">${formatPrice(i.price * i.qty)}</small></div>
+                <div class="qty-controls">
+                    <button class="qty-btn" onclick="changeQty(${i.id}, -1)">-</button>
+                    <span>${i.qty}</span>
+                    <button class="qty-btn" onclick="changeQty(${i.id}, 1)">+</button>
+                    <button class="qty-btn del" onclick="removeItem(${i.id})">✕</button>
+                </div>
+            </div>`).join("");
+        const sub = getSubtotal();
+        summary.innerHTML = `
+            <div class="summary-line"><span>المجموع الفرعي</span><span>${formatPrice(sub)}</span></div>
+            <div class="summary-line"><span>رسوم التوصيل</span><span>${formatPrice(DELIVERY_FEE)}</span></div>
+            <div class="summary-line total"><span>الإجمالي النهائي</span><span>${formatPrice(sub + DELIVERY_FEE)}</span></div>`;
+    }
+    function openCheckout() { if (cart.length) document.getElementById("checkoutModal").style.display = "flex"; }
+    function closeCheckout() { document.getElementById("checkoutModal").style.display = "none"; }
+    function getLocation() {
+        const btn = document.getElementById("gpsBtn");
+        if (!navigator.geolocation) return alert("جهازك لا يدعم تحديد الموقع");
+        btn.innerText = "⏳ جاري تحديد موقعك...";
+        navigator.geolocation.getCurrentPosition(
+            p => { userLocationUrl = `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`; btn.innerText = "✅ تم تحديد الموقع بنجاح"; },
+            () => { btn.innerText = "📍 تحديد موقعي تلقائياً (GPS)"; alert("تعذر تحديد الموقع"); }
+        );
+    }
+    function sendToWhatsApp() {
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.trim();
+        const address = document.getElementById("customerAddress").value.trim();
+        if (!name || !phone || !address) return alert("الرجاء تعبئة جميع البيانات");
+        const sub = getSubtotal(), total = sub + DELIVERY_FEE;
+        const itemsText = cart.map((i, idx) => `${idx + 1}. ${i.name} ×${i.qty} - ${formatPrice(i.price * i.qty)}`).join("\n");
+        let msg = `*طلب جديد*\nالاسم: ${name}\nرقم الزبون: ${phone}\nالعنوان: ${address}\n`;
+        if (userLocationUrl) msg += `الموقع على الخريطة: ${userLocationUrl}\n`;
+        msg += `\n*الطلبات:*\n${itemsText}\nالمجموع الفرعي: ${formatPrice(sub)}\nرسوم التوصيل: ${formatPrice(DELIVERY_FEE)}\n*الإجمالي النهائي: ${formatPrice(total)}*`;
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+    renderRestaurants(restaurants);
+    updateCartBar();
+</script>
+</body>
+</html>
