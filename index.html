@@ -5,253 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>توصيل - Talabat Clone</title>
     <style>
-        :root {
-            --primary: #ff5a00;
-            --bg: #f8f9fa;
-            --card: #ffffff;
-            --text: #222222;
-            --muted: #666666;
-        }
+        :root { --primary: #ff5a00; --bg: #f8f9fa; --card: #ffffff; --text: #222222; --muted: #666666; }
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
         body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
-
-        header {
-            background: var(--primary);
-            color: white;
-            padding: 16px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
+        header { background: var(--primary); color: white; padding: 16px; position: sticky; top: 0; z-index: 100; }
         header h1 { font-size: 20px; margin-bottom: 10px; }
-        .search-box {
-            width: 100%;
-            padding: 10px 14px;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            outline: none;
-        }
-
+        .search-box { width: 100%; padding: 10px 14px; border: none; border-radius: 10px; font-size: 14px; outline: none; }
         .container { padding: 16px; max-width: 600px; margin: auto; }
         .section-title { font-size: 18px; font-weight: bold; margin-bottom: 12px; }
-
-        .restaurant-card {
-            background: var(--card);
-            border-radius: 14px;
-            overflow: hidden;
-            margin-bottom: 14px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            cursor: pointer;
-        }
-        .restaurant-img {
-            width: 100%;
-            height: 145px;
-            object-fit: cover;
-            background: #eee;
-            display: block;
-        }
-        .restaurant-body {
-            padding: 12px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
+        .restaurant-card { background: var(--card); border-radius: 14px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; }
+        .restaurant-img { width: 100%; height: 145px; object-fit: cover; background: #eee; display: block; }
+        .restaurant-body { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .restaurant-info h3 { font-size: 16px; margin-bottom: 4px; }
         .restaurant-info p { font-size: 13px; color: var(--muted); }
-        .badge {
-            background: #fff0e6;
-            color: var(--primary);
-            padding: 6px 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        .menu-item {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 10px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 1px 6px rgba(0,0,0,0.04);
-        }
+        .badge { background: #fff0e6; color: var(--primary); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+        .menu-item { background: var(--card); border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .menu-left { display: flex; align-items: center; gap: 10px; }
-        .menu-img {
-            width: 66px;
-            height: 66px;
-            border-radius: 10px;
-            object-fit: cover;
-            background: #eee;
-            flex-shrink: 0;
-        }
-        .btn-add {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .btn-back {
-            background: none;
-            border: none;
-            color: var(--primary);
-            font-size: 15px;
-            font-weight: bold;
-            margin-bottom: 12px;
-            cursor: pointer;
-        }
-
-        .cart-bar {
-            position: fixed;
-            bottom: 0; left: 0; right: 0;
-            background: white;
-            padding: 12px 16px;
-            box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 200;
-        }
+        .menu-img { width: 66px; height: 66px; border-radius: 10px; object-fit: cover; background: #eee; flex-shrink: 0; }
+        .btn-add { background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-back { background: none; border: none; color: var(--primary); font-size: 15px; font-weight: bold; margin-bottom: 12px; cursor: pointer; }
+        .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 12px 16px; box-shadow: 0 -4px 15px rgba(0,0,0,0.1); display: none; justify-content: space-between; align-items: center; z-index: 200; }
         .cart-actions { display: flex; gap: 8px; }
-        .btn-cart-view {
-            background: #fff0e6;
-            color: var(--primary);
-            border: 1px solid var(--primary);
-            padding: 9px 12px;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .btn-checkout {
-            background: #25D366;
-            color: white;
-            border: none;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .btn-gps {
-            width: 100%;
-            background: #eef4ff;
-            color: #1a56db;
-            border: 1px dashed #1a56db;
-            padding: 10px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 13px;
-            margin-bottom: 10px;
-            cursor: pointer;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 300;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-        }
-        .modal-content {
-            background: white;
-            padding: 20px;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 420px;
-            max-height: 85vh;
-            overflow-y: auto;
-        }
+        .btn-cart-view { background: #fff0e6; color: var(--primary); border: 1px solid var(--primary); padding: 9px 12px; border-radius: 10px; font-weight: bold; font-size: 13px; }
+        .btn-checkout { background: #25D366; color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: bold; font-size: 13px; }
+        .btn-gps { width: 100%; background: #eef4ff; color: #1a56db; border: 1px dashed #1a56db; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 13px; margin-bottom: 10px; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; justify-content: center; align-items: center; padding: 16px; }
+        .modal-content { background: white; padding: 20px; border-radius: 16px; width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; }
         .modal-content h3 { margin-bottom: 12px; }
-        .modal-content input, .modal-content textarea {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 10px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-        }
-        .cart-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid #eee;
-            gap: 8px;
-        }
+        .modal-content input, .modal-content textarea { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; gap: 8px; }
         .qty-controls { display: flex; align-items: center; gap: 6px; }
-        .qty-btn {
-            width: 28px;
-            height: 28px;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            background: #f1f1f1;
-        }
+        .qty-btn { width: 28px; height: 28px; border: none; border-radius: 6px; font-weight: bold; background: #f1f1f1; }
         .qty-btn.del { background: #ffe5e5; color: #c62828; }
-        .summary-line {
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-            margin-top: 6px;
-            color: var(--muted);
-        }
-        .summary-line.total {
-            font-size: 16px;
-            font-weight: bold;
-            color: var(--primary);
-            margin-top: 10px;
-            padding-top: 8px;
-            border-top: 1px solid #eee;
-        }
+        .summary-line { display: flex; justify-content: space-between; font-size: 14px; margin-top: 6px; color: var(--muted); }
+        .summary-line.total { font-size: 16px; font-weight: bold; color: var(--primary); margin-top: 10px; padding-top: 8px; border-top: 1px solid #eee; }
     </style>
 </head>
 <body>
-
 <header>
     <h1>🚀 توصيل سريع</h1>
     <input type="text" class="search-box" id="searchInput" placeholder="ابحث عن مطعم..." onkeyup="filterRestaurants()">
 </header>
-
 <div class="container">
     <div id="restaurantsView">
         <div class="section-title">المطاعم المتوفرة</div>
         <div id="restaurantsList"></div>
     </div>
-
     <div id="menuView" style="display: none;">
         <button class="btn-back" onclick="showRestaurants()">← الرجوع للمطاعم</button>
         <div class="section-title" id="selectedRestaurantName"></div>
         <div id="menuList"></div>
     </div>
 </div>
-
-<!-- شريط السلة -->
 <div class="cart-bar" id="cartBar">
-    <div>
-        <strong id="cartCount">0 وجبات</strong><br>
-        <span id="cartTotal" style="color: var(--primary); font-weight: bold;">0</span>
-    </div>
+    <div><strong id="cartCount">0 وجبات</strong><br><span id="cartTotal" style="color: var(--primary); font-weight: bold;">0</span></div>
     <div class="cart-actions">
         <button class="btn-cart-view" onclick="openCartModal()">السلة</button>
         <button class="btn-checkout" onclick="openCheckout()">إتمام الطلب</button>
     </div>
 </div>
-
-<!-- نافذة تفاصيل السلة -->
 <div class="modal" id="cartModal">
     <div class="modal-content">
         <h3>سلة الطلبات</h3>
@@ -261,276 +73,45 @@
         <button class="btn-back" style="width: 100%; margin-top: 8px;" onclick="closeCartModal()">إغلاق</button>
     </div>
 </div>
-
-<!-- نافذة بيانات الزبون -->
 <div class="modal" id="checkoutModal">
     <div class="modal-content">
         <h3>تأكيد الطلب</h3>
         <input type="text" id="customerName" placeholder="الاسم الكامل">
         <input type="tel" id="customerPhone" placeholder="رقم الموبايل">
-        <textarea id="customerAddress" rows="2" placeholder="العنوان بالتفصيل (المنطقة / الشارع / البناء)"></textarea>
+        <textarea id="customerAddress" rows="2" placeholder="العنوان بالتفصيل"></textarea>
         <button type="button" class="btn-gps" id="gpsBtn" onclick="getLocation()">📍 تحديد موقعي تلقائياً (GPS)</button>
         <button class="btn-checkout" style="width: 100%; margin-bottom: 8px;" onclick="sendToWhatsApp()">إرسال الطلب عبر واتساب</button>
         <button class="btn-back" style="width: 100%; margin: 0;" onclick="closeCheckout()">إلغاء</button>
     </div>
 </div>
-
 <script>
     const WHATSAPP_NUMBER = "963945059784"; // غيّره لرقمك مع رمز الدولة بدون +
     const CURRENCY = "ل.س";
-    const DELIVERY_FEE = 50; // رسوم التوصيل
+    const DELIVERY_FEE = 50;
 
     const restaurants = [
         {
-            id: 1,
-            name: "برغر هاوس عمّان",
-            category: "برغر • وجبات سريعة",
-            time: "25 - 35 دقيقة",
-            rating: "⭐ 4.8",
+            id: 1, name: "برغر هاوس", category: "برغر • وجبات سريعة", time: "25 - 35 دقيقة", rating: "⭐ 4.8",
             image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop",
             menu: [
                 { id: 101, name: "وجبة تشيز برغر", price: 4.5, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300&auto=format&fit=crop" },
-                { id: 102, name: "دبل كرسبي تشيكن", price: 5.25, image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=300&auto=format&fit=crop" },
-                { id: 103, name: "بطاطا مقلية كبيرة", price: 1.75, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=300&auto=format&fit=crop" }
+                { id: 102, name: "دبل كرسبي تشيكن", price: 5.25, image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=300&auto=format&fit=crop" }
             ]
         },
         {
-            id: 2,
-            name: "شاورما البلد",
-            category: "شاورما • شرقي",
-            time: "20 - 30 دقيقة",
-            rating: "⭐ 4.9",
+            id: 2, name: "شاورما البلد", category: "شاورما • شرقي", time: "20 - 30 دقيقة", rating: "⭐ 4.9",
             image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&auto=format&fit=crop",
             menu: [
                 { id: 201, name: "ساندويش شاورما دجاج", price: 2.5, image: "https://images.unsplash.com/photo-1642783944285-c30b4d72c6df?w=300&auto=format&fit=crop" },
                 { id: 202, name: "وجبة عربي دبل", price: 6.0, image: "https://images.unsplash.com/photo-1544025162-d76694265947?w=300&auto=format&fit=crop" }
             ]
-        }
-    ];
-
-    // تحميل السلة المحفوظة
-    let cart = JSON.parse(localStorage.getItem("talabat_cart")) || [];
-    let userLocationUrl = "";
-
-    function saveCart() {
-        localStorage.setItem("talabat_cart", JSON.stringify(cart));
-    }
-
-    function formatPrice(val) {
-        return `${val.toFixed(2)} ${CURRENCY}`;
-    }
-
-    function getSubtotal() {
-        return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    }
-
-    function renderRestaurants(list) {
-        const container = document.getElementById("restaurantsList");
-        container.innerHTML = "";
-        list.forEach(r => {
-            container.innerHTML += `
-                <div class="restaurant-card" onclick="openMenu(${r.id})">
-                    <img class="restaurant-img" src="${r.image}" alt="${r.name}" loading="lazy">
-                    <div class="restaurant-body">
-                        <div class="restaurant-info">
-                            <h3>${r.name}</h3>
-                            <p>${r.category} • ${r.time}</p>
-                        </div>
-                        <div class="badge">${r.rating}</div>
-                    </div>
-                </div>
-            `;
-        });
-    }
-
-    function filterRestaurants() {
-        const q = document.getElementById("searchInput").value.toLowerCase();
-        const filtered = restaurants.filter(r => r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q));
-        renderRestaurants(filtered);
-    }
-
-    function openMenu(id) {
-        const rest = restaurants.find(r => r.id === id);
-        document.getElementById("restaurantsView").style.display = "none";
-        document.getElementById("menuView").style.display = "block";
-        document.getElementById("selectedRestaurantName").innerText = rest.name;
-
-        const menuList = document.getElementById("menuList");
-        menuList.innerHTML = "";
-        rest.menu.forEach(item => {
-            menuList.innerHTML += `
-                <div class="menu-item">
-                    <div class="menu-left">
-                        <img class="menu-img" src="${item.image}" alt="${item.name}" loading="lazy">
-                        <div>
-                            <strong>${item.name}</strong><br>
-                            <span style="color: var(--primary); font-size: 14px;">${formatPrice(item.price)}</span>
-                        </div>
-                    </div>
-                    <button class="btn-add" onclick="addToCart(${item.id}, '${item.name}', ${item.price})">إضافة +</button>
-                </div>
-            `;
-        });
-    }
-
-    function showRestaurants() {
-        document.getElementById("menuView").style.display = "none";
-        document.getElementById("restaurantsView").style.display = "block";
-    }
-
-    function addToCart(id, name, price) {
-        const existing = cart.find(item => item.id === id);
-        if (existing) {
-            existing.qty += 1;
-        } else {
-            cart.push({ id, name, price, qty: 1 });
-        }
-        saveCart();
-        updateCartBar();
-    }
-
-    function changeQty(id, delta) {
-        const item = cart.find(i => i.id === id);
-        if (!item) return;
-        item.qty += delta;
-        if (item.qty <= 0) {
-            cart = cart.filter(i => i.id !== id);
-        }
-        saveCart();
-        updateCartBar();
-        renderCartModal();
-    }
-
-    function removeItem(id) {
-        cart = cart.filter(i => i.id !== id);
-        saveCart();
-        updateCartBar();
-        renderCartModal();
-    }
-
-    function updateCartBar() {
-        const bar = document.getElementById("cartBar");
-        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-        if (totalQty === 0) {
-            bar.style.display = "none";
-            return;
-        }
-        bar.style.display = "flex";
-        const grandTotal = getSubtotal() + DELIVERY_FEE;
-        document.getElementById("cartCount").innerText = `${totalQty} وجبات`;
-        document.getElementById("cartTotal").innerText = formatPrice(grandTotal);
-    }
-
-    function openCartModal() {
-        renderCartModal();
-        document.getElementById("cartModal").style.display = "flex";
-    }
-
-    function closeCartModal() {
-        document.getElementById("cartModal").style.display = "none";
-    }
-
-    function renderCartModal() {
-        const list = document.getElementById("cartItemsList");
-        const summary = document.getElementById("cartSummary");
-        if (cart.length === 0) {
-            list.innerHTML = "<p style='color:#666;'>السلة فارغة</p>";
-            summary.innerHTML = "";
-            return;
-        }
-        list.innerHTML = cart.map(item => `
-            <div class="cart-item">
-                <div>
-                    <strong>${item.name}</strong><br>
-                    <small style="color:#666;">${formatPrice(item.price * item.qty)}</small>
-                </div>
-                <div class="qty-controls">
-                    <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
-                    <span>${item.qty}</span>
-                    <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
-                    <button class="qty-btn del" onclick="removeItem(${item.id})">✕</button>
-                </div>
-            </div>
-        `).join("");
-
-        const subtotal = getSubtotal();
-        const grandTotal = subtotal + DELIVERY_FEE;
-        summary.innerHTML = `
-            <div class="summary-line"><span>المجموع الفرعي</span><span>${formatPrice(subtotal)}</span></div>
-            <div class="summary-line"><span>رسوم التوصيل</span><span>${formatPrice(DELIVERY_FEE)}</span></div>
-            <div class="summary-line total"><span>الإجمالي النهائي</span><span>${formatPrice(grandTotal)}</span></div>
-        `;
-    }
-
-    function openCheckout() {
-        if (cart.length === 0) return;
-        document.getElementById("checkoutModal").style.display = "flex";
-    }
-
-    function closeCheckout() {
-        document.getElementById("checkoutModal").style.display = "none";
-    }
-
-    function getLocation() {
-        const btn = document.getElementById("gpsBtn");
-        if (!navigator.geolocation) {
-            alert("جهازك لا يدعم تحديد الموقع");
-            return;
-        }
-        btn.innerText = "⏳ جاري تحديد موقعك...";
-        navigator.geolocation.getCurrentPosition(
-            pos => {
-                const { latitude, longitude } = pos.coords;
-                userLocationUrl = `https://maps.google.com/?q=${latitude},${longitude}`;
-                btn.innerText = "✅ تم تحديد الموقع بنجاح";
-            },
-            () => {
-                btn.innerText = "📍 تحديد موقعي تلقائياً (GPS)";
-                alert("تعذر تحديد الموقع، تأكد من تفعيل GPS ومنح الإذن للمتصفح");
-            }
-        );
-    }
-
-    function sendToWhatsApp() {
-        const name = document.getElementById("customerName").value.trim();
-        const phone = document.getElementById("customerPhone").value.trim();
-        const address = document.getElementById("customerAddress").value.trim();
-
-        if (!name || !phone || !address) {
-            alert("الرجاء تعبئة جميع البيانات");
-            return;
-        }
-
-        const subtotal = getSubtotal();
-        const grandTotal = subtotal + DELIVERY_FEE;
-        let itemsText = "";
-        cart.forEach((item, i) => {
-            itemsText += `${i + 1}. ${item.name} ×${item.qty} - ${formatPrice(item.price * item.qty)}\n`;
-        });
-
-        let message =
-            `*طلب جديد*\n` +
-            `الاسم: ${name}\n` +
-            `رقم الزبون: ${phone}\n` +
-            `العنوان: ${address}\n`;
-
-        if (userLocationUrl) {
-            message += `الموقع على الخريطة: ${userLocationUrl}\n`;
-        }
-
-        message +=
-            `\n*الطلبات:*\n${itemsText}\n` +
-            `المجموع الفرعي: ${formatPrice(subtotal)}\n` +
-            `رسوم التوصيل: ${formatPrice(DELIVERY_FEE)}\n` +
-            `*الإجمالي النهائي: ${formatPrice(grandTotal)}*`;
-
-        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-        window.open(url, "_blank");
-    }
-
-    renderRestaurants(restaurants);
-    updateCartBar();
-</script>
-
-</body>
-</html>
+        },
+        {
+            id: 3, name: "بيتزا نابولي", category: "بيتزا • إيطالي", time: "30 - 40 دقيقة", rating: "⭐ 4.7",
+            image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop",
+            menu: [
+                { id: 301, name: "بيتزا مارغريتا وسط", price: 5.5, image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop" }
+            ]
+        },
+        {
+            id: 4, name: "حلويات الشام", category: "حلويات • كنافة", time: "20 - 30 دقيقة", rating: "⭐ 
