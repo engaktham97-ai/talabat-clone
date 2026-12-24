@@ -13,24 +13,53 @@
             --text: #1f2937;
             --muted: #6b7280;
             --border: #e5e7eb;
-            --success: #16a34a;
             --whatsapp: #25d366;
         }
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
         body { background: var(--bg); color: var(--text); padding-bottom: 105px; }
 
+        /* Splash */
+        .splash {
+            position: fixed;
+            inset: 0;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            z-index: 900;
+            transition: opacity 0.35s ease;
+        }
+        .splash.hide { opacity: 0; pointer-events: none; }
+        .splash-logo { font-size: 42px; font-weight: 900; letter-spacing: -0.5px; }
+        .splash-sub { font-size: 14px; opacity: 0.92; }
+
         header {
             background: var(--primary);
             color: #fff;
-            padding: 16px;
+            padding: 14px 16px 16px;
             position: sticky;
             top: 0;
             z-index: 100;
             box-shadow: 0 2px 10px rgba(0,0,0,0.08);
         }
-        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
         header h1 { font-size: 20px; font-weight: 800; }
-        .pill-fee { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .header-actions { display: flex; align-items: center; gap: 6px; }
+        .pill-fee { background: rgba(255,255,255,0.18); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .btn-account {
+            background: #fff;
+            color: var(--primary);
+            border: none;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
         .search-box {
             width: 100%;
             padding: 11px 14px;
@@ -42,6 +71,30 @@
         }
 
         .container { padding: 14px 16px; max-width: 640px; margin: auto; }
+
+        .location-strip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .location-strip button {
+            background: #fff2eb;
+            color: var(--primary);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
 
         .categories {
             display: flex;
@@ -173,6 +226,17 @@
             font-size: 13px;
             cursor: pointer;
         }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 11px 15px;
+            border-radius: 11px;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+        }
 
         .modal {
             display: none;
@@ -184,6 +248,7 @@
             align-items: center;
             padding: 16px;
         }
+        .modal.show { display: flex; }
         .modal-content {
             background: #fff;
             padding: 20px;
@@ -241,10 +306,18 @@
 </head>
 <body>
 
+<div class="splash" id="splash">
+    <div class="splash-logo">🍊 طلبات</div>
+    <div class="splash-sub">توصيل سريع إلى باب منزلك</div>
+</div>
+
 <header>
     <div class="header-top">
         <h1>🍊 طلبات</h1>
-        <span class="pill-fee" id="headerFee"></span>
+        <div class="header-actions">
+            <span class="pill-fee" id="headerFee"></span>
+            <button class="btn-account" id="accountBtn" onclick="openAuthModal()">تسجيل الدخول</button>
+        </div>
     </div>
     <input type="text" class="search-box" id="searchInput" placeholder="ابحث عن مطعم أو تصنيف..." oninput="renderRestaurants()">
 </header>
@@ -252,6 +325,11 @@
 <div class="toast" id="toast"></div>
 
 <div class="container">
+    <div class="location-strip">
+        <span id="locationLabel">📍 التوصيل إلى: لم يُحدَّد بعد</span>
+        <button onclick="getLocation(true)">تحديد الموقع</button>
+    </div>
+
     <div id="restaurantsView">
         <div class="categories" id="categoriesBar"></div>
         <div class="section-title">المطاعم المتوفرة</div>
@@ -276,6 +354,25 @@
     </div>
 </div>
 
+<!-- Auth / Login Modal -->
+<div class="modal" id="authModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>تسجيل الدخول إلى طلبات</h3>
+            <button class="btn-clear" onclick="closeAuthModal()">تخطي</button>
+        </div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+            سجّل بياناتك لحفظها تلقائياً عند إتمام الطلبات، أو تابع كزائر.
+        </p>
+        <input type="text" id="authName" placeholder="الاسم الكامل">
+        <input type="tel" id="authPhone" placeholder="رقم الموبايل">
+        <input type="text" id="authAddress" placeholder="العنوان الافتراضي (اختياري)">
+        <button class="btn-primary" onclick="saveUser()">حفظ والمتابعة</button>
+        <button class="btn-back" id="logoutBtn" style="width: 100%; margin-top: 10px; color: #dc2626; display: none;" onclick="logoutUser()">تسجيل الخروج</button>
+    </div>
+</div>
+
+<!-- Cart Modal -->
 <div class="modal" id="cartModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -289,6 +386,7 @@
     </div>
 </div>
 
+<!-- Checkout Modal -->
 <div class="modal" id="checkoutModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -299,16 +397,16 @@
         <input type="tel" id="customerPhone" placeholder="رقم الموبايل">
         <textarea id="customerAddress" rows="2" placeholder="الحي، الشارع، رقم البناء"></textarea>
         <textarea id="orderNotes" rows="2" placeholder="ملاحظات إضافية (اختياري: بدون مخلل، طابق ثالث...)"></textarea>
-        <button type="button" class="btn-gps" id="gpsBtn" onclick="getLocation()">📍 تحديد موقعي تلقائياً (GPS)</button>
+        <button type="button" class="btn-gps" id="gpsBtn" onclick="getLocation(false)">📍 تحديد موقعي تلقائياً (GPS)</button>
         <button class="btn-checkout" style="width: 100%; margin-bottom: 8px;" onclick="sendToWhatsApp()">إرسال الطلب عبر واتساب</button>
         <button class="btn-back" style="width: 100%; margin: 0;" onclick="closeCheckout()">رجوع</button>
     </div>
 </div>
 
 <script>
-    const WHATSAPP_NUMBER = "962700000000"; // غيّره لرقمك مع رمز الدولة بدون +
-    const CURRENCY = "د.أ";
-    const DELIVERY_FEE = 1.5;
+    const WHATSAPP_NUMBER = "963945059784"; // غيّره لرقمك مع رمز الدولة بدون +
+    const CURRENCY = "ل.س";
+    const DELIVERY_FEE = 50;
 
     const CATEGORIES = ["الكل", "برغر", "شاورما", "بيتزا", "حلويات"];
 
@@ -367,7 +465,48 @@
 
     let activeCategory = "الكل";
     let userLocationUrl = "";
+    let userProfile = loadUser();
     let cartState = loadCartState();
+
+    function loadUser() {
+        try { return JSON.parse(localStorage.getItem("talabat_user")) || null; } catch (e) { return null; }
+    }
+    function saveUser() {
+        const name = document.getElementById("authName").value.trim();
+        const phone = document.getElementById("authPhone").value.trim();
+        const address = document.getElementById("authAddress").value.trim();
+        if (!name || !phone) return alert("الرجاء إدخال الاسم ورقم الموبايل");
+        userProfile = { name, phone, address };
+        try { localStorage.setItem("talabat_user", JSON.stringify(userProfile)); } catch (e) {}
+        updateAccountUI();
+        closeAuthModal();
+        showToast(`أهلاً ${name}`);
+    }
+    function logoutUser() {
+        userProfile = null;
+        try { localStorage.removeItem("talabat_user"); } catch (e) {}
+        updateAccountUI();
+        closeAuthModal();
+        showToast("تم تسجيل الخروج");
+    }
+    function updateAccountUI() {
+        const btn = document.getElementById("accountBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        if (userProfile && userProfile.name) {
+            btn.textContent = `👤 ${userProfile.name.split(" ")[0]}`;
+            logoutBtn.style.display = "block";
+        } else {
+            btn.textContent = "تسجيل الدخول";
+            logoutBtn.style.display = "none";
+        }
+    }
+    function openAuthModal() {
+        document.getElementById("authName").value = userProfile?.name || "";
+        document.getElementById("authPhone").value = userProfile?.phone || "";
+        document.getElementById("authAddress").value = userProfile?.address || "";
+        document.getElementById("authModal").classList.add("show");
+    }
+    function closeAuthModal() { document.getElementById("authModal").classList.remove("show"); }
 
     function loadCartState() {
         try {
@@ -378,7 +517,6 @@
         } catch (e) {}
         return { restaurantId: null, restaurantName: "", items: [] };
     }
-
     function saveCartState() {
         try { localStorage.setItem("talabat_state", JSON.stringify(cartState)); } catch (e) {}
     }
@@ -400,7 +538,6 @@
             <button class="cat-btn ${cat === activeCategory ? "active" : ""}" onclick="selectCategory('${cat}')">${cat}</button>
         `).join("");
     }
-
     function selectCategory(cat) {
         activeCategory = cat;
         renderCategories();
@@ -458,7 +595,6 @@
         `).join("");
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
     function showRestaurants() {
         document.getElementById("menuView").style.display = "none";
         document.getElementById("restaurantsView").style.display = "block";
@@ -490,7 +626,6 @@
         updateCartBar();
         renderCartModal();
     }
-
     function removeItem(id) {
         cartState.items = cartState.items.filter(i => i.id !== id);
         if (!cartState.items.length) cartState.restaurantId = cartState.restaurantName = null;
@@ -498,14 +633,12 @@
         updateCartBar();
         renderCartModal();
     }
-
     function clearCart() {
         cartState = { restaurantId: null, restaurantName: "", items: [] };
         saveCartState();
         updateCartBar();
         renderCartModal();
     }
-
     function updateCartBar() {
         const bar = document.getElementById("cartBar");
         const count = cartState.items.reduce((s, i) => s + i.qty, 0);
@@ -515,17 +648,13 @@
         document.getElementById("cartTotal").textContent = formatPrice(getSubtotal() + DELIVERY_FEE);
     }
 
-    function openCartModal() {
-        renderCartModal();
-        document.getElementById("cartModal").style.display = "flex";
-    }
-    function closeCartModal() { document.getElementById("cartModal").style.display = "none"; }
+    function openCartModal() { renderCartModal(); document.getElementById("cartModal").classList.add("show"); }
+    function closeCartModal() { document.getElementById("cartModal").classList.remove("show"); }
 
     function renderCartModal() {
         const list = document.getElementById("cartItemsList");
         const summary = document.getElementById("cartSummary");
         const proceedBtn = document.getElementById("proceedBtn");
-
         if (!cartState.items.length) {
             list.innerHTML = `<p class="empty-msg">السلة فارغة</p>`;
             summary.innerHTML = "";
@@ -547,7 +676,6 @@
                 </div>
             </div>
         `).join("");
-
         const sub = getSubtotal();
         summary.innerHTML = `
             <div class="summary-line"><span>المطعم</span><span>${cartState.restaurantName}</span></div>
@@ -559,21 +687,33 @@
 
     function openCheckout() {
         if (!cartState.items.length) return;
-        document.getElementById("checkoutModal").style.display = "flex";
+        document.getElementById("customerName").value = userProfile?.name || "";
+        document.getElementById("customerPhone").value = userProfile?.phone || "";
+        if (userProfile?.address && !document.getElementById("customerAddress").value) {
+            document.getElementById("customerAddress").value = userProfile.address;
+        }
+        document.getElementById("checkoutModal").classList.add("show");
     }
-    function closeCheckout() { document.getElementById("checkoutModal").style.display = "none"; }
+    function closeCheckout() { document.getElementById("checkoutModal").classList.remove("show"); }
 
-    function getLocation() {
+    function getLocation(updateStripOnly) {
         const btn = document.getElementById("gpsBtn");
+        const label = document.getElementById("locationLabel");
         if (!navigator.geolocation) return alert("جهازك لا يدعم تحديد الموقع");
-        btn.textContent = "⏳ جاري تحديد موقعك...";
+        if (btn) btn.textContent = "⏳ جاري تحديد موقعك...";
+        label.textContent = "⏳ جاري تحديد الموقع...";
         navigator.geolocation.getCurrentPosition(
             p => {
+                const lat = p.coords.latitude.toFixed(5);
+                const lng = p.coords.longitude.toFixed(5);
                 userLocationUrl = `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;
-                btn.textContent = "✅ تم تحديد الموقع بنجاح";
+                label.textContent = `📍 الموقع محدّد (${lat}, ${lng})`;
+                if (btn) btn.textContent = "✅ تم تحديد الموقع بنجاح";
+                if (!updateStripOnly) showToast("تم إرفاق موقع GPS");
             },
             () => {
-                btn.textContent = "📍 تحديد موقعي تلقائياً (GPS)";
+                label.textContent = "📍 التوصيل إلى: تعذر تحديد الموقع";
+                if (btn) btn.textContent = "📍 تحديد موقعي تلقائياً (GPS)";
                 alert("تعذر تحديد الموقع، تأكد من تفعيل GPS.");
             }
         );
@@ -607,9 +747,17 @@
     }
 
     document.getElementById("headerFee").textContent = `توصيل ${formatPrice(DELIVERY_FEE)}`;
+    updateAccountUI();
     renderCategories();
     renderRestaurants();
     updateCartBar();
+
+    setTimeout(() => {
+        const splash = document.getElementById("splash");
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 380);
+        if (!userProfile) openAuthModal();
+    }, 850);
 </script>
 </body>
 </html>
