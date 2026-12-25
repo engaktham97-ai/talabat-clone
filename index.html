@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>طلبات - Talabat Clone</title>
+    <title>talabat - طلبات</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
         :root {
             --primary: #ff5a00;
-            --primary-dark: #dc4c00;
+            --primary-dark: #dd4b00;
             --bg: #f6f6f8;
             --card: #ffffff;
             --tile: #f4f2ef;
@@ -24,174 +24,126 @@
         /* Splash */
         .splash {
             position: fixed; inset: 0; background: var(--primary); color: #fff;
-            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px;
             z-index: 950; transition: opacity 0.35s ease;
         }
         .splash.hide { opacity: 0; pointer-events: none; }
-        .splash-box { background: #2c130d; color: #fff; font-size: 38px; font-weight: 900; padding: 10px 22px; border-radius: 10px; letter-spacing: -1px; }
-        .dots-loader { display: flex; gap: 6px; }
-        .dots-loader span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.75); animation: pulse 1s infinite alternate; }
-        .dots-loader span:nth-child(2) { animation-delay: 0.2s; }
-        .dots-loader span:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes pulse { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
+        .splash-box { background: #2c130d; color: #fff; font-size: 40px; font-weight: 900; padding: 10px 24px; border-radius: 8px; transform: rotate(-1.5deg); }
+        .dots { display: flex; gap: 7px; }
+        .dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.85); animation: pulse 0.9s infinite alternate; }
+        .dots span:nth-child(2) { animation-delay: 0.2s; }
+        .dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes pulse { from { opacity: 0.35; transform: scale(0.8); } to { opacity: 1; transform: scale(1.2); } }
 
-        /* Fullscreen Flows (Country / Auth) */
-        .full-screen {
-            position: fixed; inset: 0; background: #fff; z-index: 800;
-            display: none; flex-direction: column; overflow-y: auto;
-        }
-        .full-screen.show { display: flex; }
-        .fs-top {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; z-index: 5;
-        }
-        .fs-top h2 { font-size: 18px; font-weight: 900; }
-        .icon-btn { background: #f3f4f6; border: none; width: 36px; height: 36px; border-radius: 999px; font-size: 17px; font-weight: 800; cursor: pointer; }
-        .country-item {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 18px; border-bottom: 1px solid #f1f5f9; font-size: 16px; font-weight: 700; cursor: pointer;
-        }
-        .country-item:active { background: #fff4ed; }
+        /* Fullscreen Flows */
+        .screen { position: fixed; inset: 0; background: #fff; z-index: 820; display: none; flex-direction: column; overflow-y: auto; }
+        .screen.show { display: flex; }
+        .screen-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; z-index: 5; }
+        .screen-top h2 { font-size: 18px; font-weight: 900; }
+        .round-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: #f3f4f6; font-size: 17px; font-weight: 800; cursor: pointer; }
+        .country-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 18px; border-bottom: 1px solid #f1f5f9; font-size: 16px; font-weight: 700; cursor: pointer; }
+        .country-row:active { background: #fff4ed; }
 
-        .auth-hero {
-            background: #fdf5ef; padding: 26px 20px 22px; text-align: center;
-            border-bottom-left-radius: 26px; border-bottom-right-radius: 26px;
-        }
-        .auth-brand { color: var(--primary); font-size: 36px; font-weight: 900; margin-bottom: 10px; }
-        .auth-stickers { display: flex; justify-content: center; gap: 12px; font-size: 28px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.08)); }
-        .auth-body { padding: 22px 18px; display: flex; flex-direction: column; gap: 11px; max-width: 440px; width: 100%; margin: auto; }
-        .auth-btn {
-            width: 100%; padding: 13px 14px; border-radius: 12px; font-size: 15px; font-weight: 800;
-            display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; border: 1.5px solid var(--border); background: #fff;
-        }
+        /* Auth Screen */
+        .auth-art { background: #fdf5ef; padding: 28px 20px 22px; text-align: center; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+        .auth-logo { color: var(--primary); font-size: 38px; font-weight: 900; margin-bottom: 10px; }
+        .auth-stickers { display: flex; justify-content: center; gap: 14px; font-size: 30px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.08)); }
+        .auth-form { padding: 22px 18px; display: flex; flex-direction: column; gap: 11px; max-width: 440px; width: 100%; margin: auto; }
+        .auth-btn { width: 100%; padding: 13px; border-radius: 12px; font-size: 15px; font-weight: 800; border: 1.5px solid var(--border); background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
         .auth-btn.fb { background: #1877f2; color: #fff; border-color: #1877f2; }
-        .auth-btn.google { color: #1f2937; }
-        .auth-btn.phone { color: var(--text); }
 
         /* Header */
-        .hero-header {
-            background: var(--primary); color: #fff; padding: 12px 16px 18px;
-            border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
-            position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(255,90,0,0.18);
-        }
-        .loc-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-        .loc-trigger { background: none; border: none; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .hdr { background: var(--primary); color: #fff; padding: 12px 16px 18px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(255,90,0,0.18); }
+        .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .loc-btn { background: none; border: none; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
         .hdr-pills { display: flex; gap: 6px; }
-        .hdr-pill { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; }
-        .search-wrap { position: relative; }
-        .search-box { width: 100%; padding: 11px 38px 11px 14px; border: none; border-radius: 13px; font-size: 14px; outline: none; background: #fff; color: var(--text); }
-        .search-ico { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+        .pill { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; }
+        .search-box { width: 100%; padding: 11px 14px; border: none; border-radius: 13px; font-size: 14px; outline: none; background: #fff; color: var(--text); }
 
-        .container { max-width: 680px; margin: auto; padding: 12px 0 10px; }
+        .wrap { max-width: 680px; margin: auto; padding: 12px 0 8px; }
         .px { padding: 0 16px; }
 
-        /* Blurry/Soft Service Tiles */
-        .services-grid {
-            display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto);
-            gap: 10px; overflow-x: auto; padding: 8px 16px 12px; scrollbar-width: none;
-        }
-        .services-grid::-webkit-scrollbar { display: none; }
-        .service-tile {
-            width: 94px; background: var(--tile); border-radius: 16px; padding: 10px 6px 8px;
-            text-align: center; position: relative; cursor: pointer; border: 1.5px solid transparent;
-        }
-        .service-tile.active { border-color: var(--primary); background: #fff3eb; }
-        .service-soft-bg {
-            width: 54px; height: 42px; margin: 0 auto 5px; border-radius: 14px;
-            display: flex; align-items: center; justify-content: center; font-size: 28px;
-            background: radial-gradient(circle, rgba(255,90,0,0.22) 0%, rgba(255,255,255,0) 72%);
-            filter: saturate(1.1);
-        }
-        .service-title { font-size: 12px; font-weight: 800; }
-        .badge-tag {
-            position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
-            font-size: 10px; font-weight: 900; color: #fff; padding: 1px 7px; border-radius: 999px;
-        }
-        .tag-fast { background: #16a34a; }
-        .tag-new { background: #2563eb; }
-        .tag-disc { background: #dc2626; }
+        /* 2-Row Blurry Service Grid */
+        .svc-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 10px; overflow-x: auto; padding: 8px 16px 12px; scrollbar-width: none; }
+        .svc-grid::-webkit-scrollbar { display: none; }
+        .svc-tile { width: 94px; background: var(--tile); border-radius: 16px; padding: 10px 6px 8px; text-align: center; position: relative; cursor: pointer; border: 1.5px solid transparent; }
+        .svc-tile.active { border-color: var(--primary); background: #fff3eb; }
+        .svc-blur { width: 56px; height: 42px; margin: 0 auto 5px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; background: radial-gradient(circle, rgba(255,90,0,0.24) 0%, rgba(255,255,255,0) 74%); }
+        .svc-title { font-size: 12px; font-weight: 800; }
+        .svc-tag { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 900; color: #fff; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+        .t-fast { background: #16a34a; }
+        .t-new { background: #2563eb; }
+        .t-disc { background: #dc2626; }
 
-        /* Login Banner on Home */
-        .login-card {
-            background: #fff; border: 1px solid var(--border); border-radius: 16px;
-            padding: 14px; margin: 0 16px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-        }
-        .login-card h4 { font-size: 15px; font-weight: 900; }
-        .login-card p { font-size: 12px; color: var(--muted); }
-        .btn-orange { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; }
+        /* Login Card */
+        .login-banner { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin: 0 16px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .btn-or { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; }
 
-        /* Banners */
-        .promo-slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 16px 8px; scrollbar-width: none; }
-        .promo-slider::-webkit-scrollbar { display: none; }
-        .promo-card {
-            min-width: 100%; scroll-snap-align: center; border-radius: 18px; padding: 18px;
-            background: linear-gradient(125deg, #f3ebe4, #ffe5d2); display: flex; justify-content: space-between; align-items: center;
-        }
-        .promo-card.alt { background: linear-gradient(125deg, #fee2e2, #ffedd5); }
-        .promo-card h3 { font-size: 18px; font-weight: 900; margin: 4px 0; }
-        .promo-card p { font-size: 13px; color: #4b5563; }
-        .sec-title { font-size: 16px; font-weight: 900; margin: 12px 0 9px; }
-
-        .save-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        /* Sliders & Sections */
+        .slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 16px 10px; scrollbar-width: none; }
+        .slider::-webkit-scrollbar { display: none; }
+        .banner { min-width: 100%; scroll-snap-align: center; border-radius: 18px; padding: 18px; background: linear-gradient(125deg, #f3ebe4, #ffe5d2); display: flex; justify-content: space-between; align-items: center; }
+        .banner.alt { background: linear-gradient(125deg, #fee2e2, #ffedd5); }
+        .sec-title { font-size: 16px; font-weight: 900; margin: 12px 0 9px; display: flex; justify-content: space-between; align-items: center; }
+        .save-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
         .save-btn { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px; display: flex; justify-content: space-between; font-weight: 800; cursor: pointer; }
 
-        /* Restaurants & Subcategories */
-        .subcats-bar { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
-        .subcats-bar::-webkit-scrollbar { display: none; }
-        .subcat-chip {
-            min-width: 74px; background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
-            padding: 8px 6px; text-align: center; cursor: pointer; flex-shrink: 0;
-        }
-        .subcat-chip.active { border-color: var(--primary); background: #fff3eb; }
-        .subcat-chip img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin: 0 auto 4px; display: block; }
-        .subcat-chip span { font-size: 11px; font-weight: 800; display: block; }
+        /* Nearby Brands Strip */
+        .brands-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+        .brands-row::-webkit-scrollbar { display: none; }
+        .brand-card { min-width: 104px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; cursor: pointer; flex-shrink: 0; }
+        .brand-logo { font-size: 26px; margin-bottom: 4px; }
+        .brand-offer { display: inline-block; background: #fff0e6; color: var(--primary); font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
 
-        .filter-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
-        .filter-pills::-webkit-scrollbar { display: none; }
+        /* Subcats & Filters */
+        .subcats { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+        .subcats::-webkit-scrollbar { display: none; }
+        .subcat { min-width: 72px; text-align: center; cursor: pointer; flex-shrink: 0; }
+        .subcat img { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 2px solid transparent; display: block; margin: 0 auto 4px; }
+        .subcat.active img { border-color: var(--primary); }
+        .subcat span { font-size: 11px; font-weight: 800; }
+
+        .filters { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+        .filters::-webkit-scrollbar { display: none; }
         .fpill { background: #fff; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
         .fpill.active { background: #1c1c1e; color: #fff; border-color: #1c1c1e; }
 
+        /* Restaurant Cards */
         .rest-card { background: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; }
         .rest-img { width: 100%; height: 152px; object-fit: cover; display: block; background: #e5e7eb; }
         .rest-body { padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
         .rest-body h4 { font-size: 15px; font-weight: 900; }
         .rest-body p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-        .promo-tag { display: inline-block; margin-top: 6px; background: #fff0e6; color: var(--primary); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
-        .rating-box { background: #f9fafb; border: 1px solid var(--border); padding: 5px 8px; border-radius: 9px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+        .promo-chip { display: inline-block; margin-top: 6px; background: #fff0e6; color: var(--primary); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+        .rate-box { background: #f9fafb; border: 1px solid var(--border); padding: 5px 8px; border-radius: 9px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 
-        /* Menu & Item Sheet */
+        /* Menu View */
         .menu-hero { width: 100%; height: 185px; object-fit: cover; border-radius: 16px; margin-bottom: 10px; }
-        .menu-card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-        .group-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-        .group-chip { background: #fff0e6; color: var(--primary); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
-        .dish-row { background: #fff; border-radius: 14px; padding: 11px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; border: 1px solid #f1f5f9; }
+        .menu-box { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .group-alert { background: #fff6f0; border: 1px solid #fed7aa; border-radius: 12px; padding: 11px 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
+        .dish-card { background: #fff; border-radius: 14px; padding: 11px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; border: 1px solid #f1f5f9; }
         .dish-img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
-        .price-strike { text-decoration: line-through; color: #9ca3af; font-size: 12px; margin-right: 6px; }
+        .strike { text-decoration: line-through; color: #9ca3af; font-size: 12px; margin-right: 5px; }
 
-        /* Account Menu List */
+        /* Account */
         .acc-card { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 12px; }
-        .acc-profile { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; }
-        .acc-avatar { width: 46px; height: 46px; border-radius: 50%; background: #fff0e6; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
-        .acc-item { width: 100%; background: #fff; border: none; border-bottom: 1px solid #f3f4f6; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; cursor: pointer; text-align: right; }
-        .acc-item:last-child { border-bottom: none; }
-        .acc-left { display: flex; align-items: center; gap: 10px; }
+        .acc-head { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; }
+        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #fff0e6; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
+        .acc-row { width: 100%; background: #fff; border: none; border-bottom: 1px solid #f3f4f6; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; cursor: pointer; text-align: right; }
+        .acc-row:last-child { border-bottom: none; }
         .acc-meta { font-size: 13px; color: var(--muted); font-weight: 700; }
 
-        /* Floating Cart & Bottom Stack */
-        .cart-float {
-            position: fixed; bottom: 104px; left: 16px; right: 16px; max-width: 648px; margin: auto;
-            background: #1c1c1e; color: #fff; border-radius: 14px; padding: 11px 14px;
-            display: none; justify-content: space-between; align-items: center; z-index: 190; box-shadow: 0 8px 20px rgba(0,0,0,0.22);
-        }
+        /* Floating Cart & Bottom Nav */
+        .cart-float { position: fixed; bottom: 104px; left: 16px; right: 16px; max-width: 648px; margin: auto; background: #1c1c1e; color: #fff; border-radius: 14px; padding: 11px 14px; display: none; justify-content: space-between; align-items: center; z-index: 190; box-shadow: 0 8px 20px rgba(0,0,0,0.22); }
         .cart-float button { background: var(--whatsapp); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; }
         .bottom-stack { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; z-index: 220; box-shadow: 0 -4px 16px rgba(0,0,0,0.08); }
         .strip-ad { background: var(--primary); color: #fff; padding: 7px 14px; font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; cursor: pointer; }
         .strip-ad span { background: #2e1065; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
-        .bottom-nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0 10px; }
-        .nav-btn { background: none; border: none; color: #6b7280; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-        .nav-btn.active { color: var(--primary); font-weight: 900; }
+        .nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0 10px; }
+        .nav button { background: none; border: none; color: #6b7280; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+        .nav button.active { color: var(--primary); font-weight: 900; }
 
-        /* Modals & Sheets */
+        /* Sheets & Modals */
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 500; justify-content: center; align-items: flex-end; }
         .modal.center { align-items: center; padding: 16px; }
         .modal.show { display: flex; }
@@ -200,161 +152,142 @@
         .sheet input, .sheet textarea, .sheet select { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 11px; margin-bottom: 10px; font-size: 14px; }
         .btn-wa { width: 100%; background: var(--whatsapp); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 900; cursor: pointer; margin-bottom: 8px; }
         .btn-gray { width: 100%; background: #f3f4f6; color: var(--text); border: none; padding: 11px; border-radius: 12px; font-weight: 800; cursor: pointer; }
-        #mapCanvas { width: 100%; height: 240px; border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--border); }
+        #mapBox { width: 100%; height: 230px; border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--border); }
         .toast { position: fixed; top: 112px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 999; display: none; }
     </style>
 </head>
 <body>
 
-<!-- 1. Splash -->
+<!-- Splash -->
 <div class="splash" id="splash">
     <div class="splash-box">talabat</div>
-    <div class="dots-loader"><span></span><span></span><span></span></div>
+    <div class="dots"><span></span><span></span><span></span></div>
 </div>
 
-<!-- 2. Country Picker -->
-<div class="full-screen" id="countryScreen">
-    <div class="fs-top">
+<!-- Country Screen -->
+<div class="screen" id="countryScreen">
+    <div class="screen-top">
         <h2>أين سيصل طلبك؟</h2>
-        <button class="icon-btn" onclick="closeCountryScreen()">✕</button>
+        <button class="round-btn" onclick="closeScreen('countryScreen')">✕</button>
     </div>
     <div id="countryList"></div>
 </div>
 
-<!-- 3. Login Screen -->
-<div class="full-screen" id="authScreen">
-    <div class="fs-top">
-        <button class="icon-btn" onclick="closeAuthScreen()">✕</button>
+<!-- Auth Screen -->
+<div class="screen" id="authScreen">
+    <div class="screen-top">
+        <button class="round-btn" onclick="closeScreen('authScreen')">✕</button>
         <h2>تسجيل الدخول</h2>
         <span style="width:36px;"></span>
     </div>
-    <div class="auth-hero">
-        <div class="auth-brand">talabat</div>
+    <div class="auth-art">
+        <div class="auth-logo">talabat</div>
         <div class="auth-stickers"><span>🍔</span><span>🍕</span><span>🥤</span><span>🍰</span></div>
     </div>
-    <div class="auth-body">
+    <div class="auth-form">
         <h3 style="text-align:center;font-size:20px;font-weight:900;">مرحباً!</h3>
-        <p style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:6px;">قم بتسجيل الدخول أو الاشتراك واحصل على تجربة طلب مخصصة لك.</p>
-        <button class="auth-btn phone" onclick="openPhoneLogin()">📞 الاستمرار باستخدام رقم الهاتف</button>
-        <button class="auth-btn google" onclick="openGoogleChooser()">G الاستمرار عبر جوجل</button>
-        <button class="auth-btn fb" onclick="openFacebookConsent()">f استمرار عبر الفيسبوك</button>
-        <button class="btn-gray" style="margin-top:6px;" onclick="closeAuthScreen()">متابعة كزائر</button>
+        <p style="text-align:center;font-size:13px;color:var(--muted);">قم بتسجيل الدخول أو الاشتراك واحصل على تجربة طلب مخصصة لك.</p>
+        <button class="auth-btn" onclick="openPhoneAuth()">📞 الاستمرار باستخدام رقم الهاتف</button>
+        <button class="auth-btn" onclick="openGoogleAuth()">G الاستمرار عبر جوجل</button>
+        <button class="auth-btn fb" onclick="openFacebookAuth()">f استمرار عبر الفيسبوك</button>
+        <button class="btn-gray" onclick="closeScreen('authScreen')">متابعة كزائر</button>
     </div>
 </div>
 
 <!-- Header -->
-<header class="hero-header">
-    <div class="loc-bar">
-        <button class="loc-trigger" onclick="openLocationSheet()">
-            <span>التوصيل إلى <strong id="areaLabel">جبل عمّان</strong> ⌄</span>
-        </button>
+<header class="hdr">
+    <div class="hdr-top">
+        <button class="loc-btn" onclick="openLocSheet()">التوصيل إلى <strong id="areaTxt">جبل عمّان</strong> ⌄</button>
         <div class="hdr-pills">
-            <button class="hdr-pill" onclick="openCountryScreen()" id="countryPill">الأردن</button>
-            <button class="hdr-pill" onclick="openLocationSheet()">📍 GPS</button>
+            <button class="pill" id="countryBtn" onclick="openCountryScreen()">الأردن</button>
+            <button class="pill" onclick="openLocSheet()">📍 GPS</button>
         </div>
     </div>
-    <div class="search-wrap">
-        <span class="search-ico">🔍</span>
-        <input class="search-box" id="searchInput" placeholder="ابحث عن الطعام والبقالة والمزيد" oninput="renderRestaurants()">
-    </div>
+    <input class="search-box" id="searchInput" placeholder="🔍 ابحث عن الطعام والبقالة والمزيد" oninput="renderRestaurants()">
 </header>
 
 <div class="toast" id="toast"></div>
 
-<main class="container">
+<main class="wrap">
     <!-- HOME -->
     <section id="tabHome">
-        <div id="homeMainView">
-            <div class="services-grid" id="servicesGrid"></div>
+        <div id="homeMain">
+            <div class="svc-grid" id="svcGrid"></div>
 
-            <div class="login-card" id="homeLoginBanner">
-                <div>
-                    <h4>مرحباً!</h4>
-                    <p>قم بتسجيل الدخول أو إنشاء حساب لحفظ بياناتك</p>
-                </div>
-                <button class="btn-orange" onclick="openAuthScreen()">تسجيل الدخول</button>
+            <div class="login-banner" id="loginBanner">
+                <div><strong>مرحباً!</strong><p style="font-size:12px;color:var(--muted);">سجّل دخولك لحفظ بياناتك وطلباتك</p></div>
+                <button class="btn-or" onclick="openAuthScreen()">تسجيل الدخول</button>
             </div>
 
-            <div class="promo-slider">
-                <div class="promo-card">
-                    <div>
-                        <span class="badge-tag tag-fast" style="position:static;transform:none;">طلبات بوكس</span>
-                        <h3>بدك تبعت إشي؟</h3>
-                        <p>بوصله بدقايق لأي مكان بالمدينة</p>
-                    </div>
+            <div class="slider">
+                <div class="banner">
+                    <div><span class="svc-tag t-fast" style="position:static;transform:none;">طلبات بوكس</span><h3 style="margin:5px 0;">بدك تبعت إشي؟</h3><p style="font-size:13px;color:#4b5563;">بوصله بدقايق لأي مكان بالمدينة</p></div>
                     <div style="font-size:48px;">📦</div>
                 </div>
-                <div class="promo-card alt">
-                    <div>
-                        <span class="badge-tag tag-disc" style="position:static;transform:none;">خصم حتى 30%</span>
-                        <h3>عيش جو العروض!</h3>
-                        <p>اكتشف الجديد ووفّر أكثر</p>
-                    </div>
+                <div class="banner alt">
+                    <div><span class="svc-tag t-disc" style="position:static;transform:none;">خصم حتى 30%</span><h3 style="margin:5px 0;">عيش جو العروض!</h3><p style="font-size:13px;color:#4b5563;">اكتشف الجديد ووفّر أكثر</p></div>
                     <div style="font-size:48px;">🌯</div>
                 </div>
             </div>
 
             <div class="px">
-                <div class="sec-title">استخدم ووفّر</div>
-                <div class="save-row">
-                    <button class="save-btn" onclick="openInfoModal('المكافآت','شاورما دايماً • خصم حتى 0.60 د.أ مقابل 500 نقطة.')"><span>المكافآت</span><span>🟠</span></button>
-                    <button class="save-btn" onclick="openInfoModal('القسائم','لا توجد قسائم فعالة حالياً، فعّل الإشعارات لتصلك العروض.')"><span>القسائم</span><span>🎟️</span></button>
+                <div class="sec-title"><span>استخدم ووفّر</span></div>
+                <div class="save-grid">
+                    <button class="save-btn" onclick="openRewards()"><span>المكافآت</span><span>🟠</span></button>
+                    <button class="save-btn" onclick="openInfo('القسائم','لا توجد قسائم فعالة حالياً.')"><span>القسائم</span><span>🎟️</span></button>
                 </div>
 
-                <div class="sec-title" id="subcatsTitle">أقسام المطاعم</div>
-                <div class="subcats-bar" id="subcatsBar"></div>
+                <div class="sec-title"><span>أفضل المطاعم القريبة منك</span></div>
+                <div class="brands-row" id="brandsRow"></div>
 
-                <div class="filter-pills" id="filterPills">
+                <div class="sec-title"><span>كل المطاعم</span><button class="pill" style="color:var(--primary);background:#fff0e6;" onclick="openCuisinesModal()">المطابخ</button></div>
+                <div class="subcats" id="subcatsBar"></div>
+                <div class="filters" id="filtersBar">
                     <button class="fpill active" data-f="all" onclick="setFilter('all',this)">عرض الكل</button>
                     <button class="fpill" data-f="free" onclick="setFilter('free',this)">توصيل مجاني</button>
                     <button class="fpill" data-f="rating" onclick="setFilter('rating',this)">تقييم +4.5</button>
                     <button class="fpill" data-f="promo" onclick="setFilter('promo',this)">عروض</button>
                 </div>
-
-                <div class="sec-title" id="restTitle">كل المطاعم</div>
-                <div id="restaurantsList"></div>
+                <div id="restList"></div>
             </div>
         </div>
 
-        <!-- Restaurant Menu View -->
+        <!-- MENU -->
         <div id="menuView" class="px" style="display:none;">
-            <button class="btn-orange" style="margin-bottom:10px;" onclick="closeMenu()">← الرجوع للمطاعم</button>
+            <button class="btn-or" style="margin-bottom:10px;" onclick="closeMenu()">← الرجوع للمطاعم</button>
             <div id="menuHeader"></div>
-            <div id="menuItems"></div>
+            <div id="menuList"></div>
         </div>
     </section>
 
-    <!-- ORDERS TAB -->
+    <!-- ORDERS -->
     <section id="tabOrders" class="px" style="display:none;">
-        <div class="sec-title">طلباتك السابقة</div>
-        <div class="acc-card" id="ordersContainer"></div>
+        <div class="sec-title"><span>طلباتك السابقة</span></div>
+        <div class="acc-card" id="ordersBox"></div>
     </section>
 
-    <!-- ACCOUNT TAB -->
+    <!-- ACCOUNT -->
     <section id="tabAccount" class="px" style="display:none;">
-        <div class="sec-title">حسابك</div>
+        <div class="sec-title"><span>حسابك</span></div>
         <div class="acc-card">
-            <div class="acc-profile">
+            <div class="acc-head">
                 <div style="display:flex;align-items:center;gap:12px;">
-                    <div class="acc-avatar" id="accAvatar">t</div>
-                    <div>
-                        <strong id="accName">زائر</strong><br>
-                        <small id="accSub" style="color:var(--muted);">الأردن • اضغط لتسجيل الدخول</small>
-                    </div>
+                    <div class="avatar" id="accAvatar">t</div>
+                    <div><strong id="accName">زائر</strong><br><small id="accSub" style="color:var(--muted);">الأردن</small></div>
                 </div>
-                <button class="btn-orange" id="accAuthBtn" onclick="openAuthScreen()">دخول</button>
+                <button class="btn-or" id="accBtn" onclick="openAuthScreen()">دخول</button>
             </div>
-            <button class="acc-item" onclick="openInfoModal('المكافآت','0 نقاط — اجمع النقاط مع كل طلب.')"><span class="acc-left">🏆 المكافآت</span><span class="acc-meta">0 نقاط &lt;</span></button>
-            <button class="acc-item" onclick="switchTab('orders')"><span class="acc-left">🧾 طلباتي السابقة</span><span class="acc-meta">&lt;</span></button>
-            <button class="acc-item" onclick="openPrefsModal()"><span class="acc-left">🥗 التفضيلات</span><span class="acc-meta">&lt;</span></button>
-            <button class="acc-item" onclick="openChallengesModal()"><span class="acc-left">🎯 التحديات</span><span class="acc-meta">&lt;</span></button>
-            <button class="acc-item" onclick="openInfoModal('الإشعارات','الإشعارات غير مفعلة حالياً.')"><span class="acc-left">🔔 الإشعارات</span><span class="acc-meta">&lt;</span></button>
-            <button class="acc-item" onclick="openPayModal()"><span class="acc-left">💳 talabat pay</span><span class="acc-meta">0.000 د.أ &lt;</span></button>
-            <button class="acc-item" onclick="openInfoModal('القسائم','لا توجد قسائم متاحة حالياً.')"><span class="acc-left">🎟️ القسائم</span><span class="acc-meta">&lt;</span></button>
-            <button class="acc-item" onclick="openProModal()"><span class="acc-left">👑 talabat pro</span><span class="acc-meta" style="color:var(--pro);">PRO &lt;</span></button>
-            <button class="acc-item" onclick="openInfoModal('احصل على المساعدة','الدعم الفني متاح عبر واتساب على مدار الساعة.')"><span class="acc-left">🎧 احصل على المساعدة</span><span class="acc-meta">&lt;</span></button>
-            <button class="acc-item" onclick="openInfoModal('حول التطبيق','نسخة تجريبية لمتابعة واجهات طلبات على GitHub Pages.')"><span class="acc-left">ℹ️ حول التطبيق</span><span class="acc-meta">&lt;</span></button>
-            <button class="acc-item" id="logoutRow" style="color:#dc2626;display:none;" onclick="logoutUser()"><span class="acc-left">🚪 تسجيل الخروج</span><span></span></button>
+            <button class="acc-row" onclick="openRewards()"><span>🏆 المكافآت</span><span class="acc-meta">0 نقاط &lt;</span></button>
+            <button class="acc-row" onclick="switchTab('orders')"><span>🧾 طلباتي السابقة</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-row" onclick="openDietModal()"><span>🥗 التفضيلات</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-row" onclick="openChallenges()"><span>🎯 التحديات</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-row" onclick="openInfo('الإشعارات','الإشعارات غير مفعلة حالياً.')"><span>🔔 الإشعارات</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-row" onclick="openPay()"><span>💳 talabat pay</span><span class="acc-meta">0.000 د.أ &lt;</span></button>
+            <button class="acc-row" onclick="openInfo('القسائم','لا توجد قسائم متاحة حالياً.')"><span>🎟️ القسائم</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-row" onclick="openPro()"><span>👑 talabat pro</span><span class="acc-meta" style="color:var(--pro);">PRO &lt;</span></button>
+            <button class="acc-row" onclick="openInfo('احصل على المساعدة','الدعم الفني متاح عبر واتساب.')"><span>🎧 احصل على المساعدة</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-row" onclick="openInfo('حول التطبيق','نسخة ويب مبنية على تجربة طلبات.')"><span>ℹ️ حول التطبيق</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-row" id="logoutRow" style="color:#dc2626;display:none;" onclick="logout()"><span>🚪 تسجيل الخروج</span><span></span></button>
         </div>
     </section>
 </main>
@@ -362,439 +295,282 @@
 <!-- Floating Cart -->
 <div class="cart-float" id="cartFloat">
     <div><strong id="floatCount">0</strong> • <span id="floatTotal">0</span></div>
-    <button onclick="openCartModal()">عرض السلة</button>
+    <button onclick="openCart()">عرض السلة</button>
 </div>
 
 <!-- Bottom Stack -->
 <div class="bottom-stack">
-    <div class="strip-ad" onclick="openProModal()">
-        <div><span>4 توصيلات مجانية</span> لفترة محدودة!</div>
-        <span>^</span>
-    </div>
-    <nav class="bottom-nav">
-        <button class="nav-btn active" id="navHome" onclick="switchTab('home')"><span>t</span><span>الرئيسية</span></button>
-        <button class="nav-btn" id="navOrders" onclick="switchTab('orders')"><span>🧾</span><span>طلباتك</span></button>
-        <button class="nav-btn" id="navAccount" onclick="switchTab('account')"><span>👤</span><span>حسابك</span></button>
+    <div class="strip-ad" onclick="openPro()"><span><span>4 توصيلات مجانية</span> لفترة محدودة!</span><span>^</span></div>
+    <nav class="nav">
+        <button class="active" id="navHome" onclick="switchTab('home')"><span>t</span><span>الرئيسية</span></button>
+        <button id="navOrders" onclick="switchTab('orders')"><span>🧾</span><span>طلباتك</span></button>
+        <button id="navAccount" onclick="switchTab('account')"><span>👤</span><span>حسابك</span></button>
     </nav>
 </div>
 
-<!-- Location + Map Sheet -->
+<!-- Location Sheet -->
 <div class="modal" id="locModal">
     <div class="sheet">
-        <h3 style="margin-bottom:10px;">عنوان التوصيل (GPS + خريطة)</h3>
-        <div id="mapCanvas"></div>
-        <input id="locAreaInput" placeholder="اسم المنطقة أو الشارع (مثلاً: جبل عمّان، الدوار الرابع)">
-        <button class="btn-orange" style="width:100%;margin-bottom:8px;" onclick="useGPSOnMap()">📍 تحديد موقعي الحالي (GPS)</button>
-        <button class="btn-wa" onclick="confirmLocation()">تأكيد العنوان</button>
+        <h3 style="margin-bottom:10px;">عنوان التوصيل</h3>
+        <div id="mapBox"></div>
+        <input id="locInput" placeholder="ابحث عن المنطقة أو الشارع (مثلاً: جبل عمّان)">
+        <button class="btn-or" style="width:100%;margin-bottom:8px;" onclick="gpsPin()">📍 تحديد موقعي الحالي (GPS)</button>
+        <button class="btn-wa" onclick="confirmLoc()">تأكيد العنوان</button>
         <button class="btn-gray" onclick="closeModal('locModal')">إغلاق</button>
     </div>
 </div>
 
-<!-- Dish Detail Sheet -->
-<div class="modal" id="dishModal">
-    <div class="sheet" id="dishSheetBody"></div>
-</div>
+<!-- Dish Sheet -->
+<div class="modal" id="dishModal"><div class="sheet" id="dishBody"></div></div>
 
-<!-- Cart & WhatsApp Checkout -->
+<!-- Cart Sheet -->
 <div class="modal" id="cartModal">
     <div class="sheet">
         <h3 style="margin-bottom:10px;">سلة الطلبات</h3>
-        <div id="cartList"></div>
-        <div id="cartSummary" style="margin:10px 0;font-size:14px;"></div>
+        <div id="cartItems"></div>
+        <div id="cartTot" style="margin:10px 0;font-size:14px;"></div>
         <input id="chkName" placeholder="الاسم الكامل">
         <input id="chkPhone" type="tel" placeholder="رقم الموبايل">
-        <textarea id="chkAddress" rows="2" placeholder="العنوان التفصيلي"></textarea>
-        <button class="btn-wa" onclick="sendWhatsApp()">إرسال الطلب عبر واتساب</button>
+        <textarea id="chkAddr" rows="2" placeholder="العنوان التفصيلي"></textarea>
+        <button class="btn-wa" onclick="sendWA()">إرسال الطلب عبر واتساب</button>
         <button class="btn-gray" onclick="clearCart()">تفريغ السلة</button>
         <button class="btn-gray" style="margin-top:6px;" onclick="closeModal('cartModal')">إغلاق</button>
     </div>
 </div>
 
-<!-- Generic Center Modal -->
-<div class="modal center" id="infoModal">
-    <div class="sheet" id="infoBody"></div>
-</div>
+<!-- Center Modal -->
+<div class="modal center" id="infoModal"><div class="sheet" id="infoBody"></div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    const WHATSAPP_NUMBER = "962700000000"; // غيّره لرقمك مع رمز الدولة بدون +
-    const CURRENCY = "د.أ";
-    const DELIVERY_FEE = 1.5;
+    const WHATSAPP_NUMBER = "963945059784"; // غيّره لرقمك مع رمز الدولة بدون +
+    const CURRENCY = "ل.س";
+    const DELIVERY_FEE = 50;
 
     const COUNTRIES = [
-        { name: "الكويت", flag: "🇰🇼" }, { name: "السعودية", flag: "🇸🇦" }, { name: "البحرين", flag: "🇧🇭" },
-        { name: "الإمارات", flag: "🇦🇪" }, { name: "عُمان", flag: "🇴🇲" }, { name: "قطر", flag: "🇶🇦" },
-        { name: "الأردن", flag: "🇯🇴" }, { name: "مصر", flag: "🇪🇬" }, { name: "العراق", flag: "🇮🇶" }
+        { n: "الكويت", f: "🇰🇼" }, { n: "السعودية", f: "🇸🇦" }, { n: "البحرين", f: "🇧🇭" },
+        { n: "الإمارات", f: "🇦🇪" }, { n: "عُمان", f: "🇴🇲" }, { n: "قطر", f: "🇶🇦" },
+        { n: "الأردن", f: "🇯🇴" }, { n: "مصر", f: "🇪🇬" }, { n: "العراق", f: "🇮🇶" }
     ];
 
     const SERVICES = [
-        { key: "all", title: "المطاعم", emoji: "🍔", tag: "", cls: "" },
-        { key: "mart", title: "طلبات مارت", emoji: "🛒", tag: "سريع", cls: "tag-fast" },
-        { key: "grocery", title: "البقالة", emoji: "🛍️", tag: "", cls: "" },
-        { key: "health", title: "الصحة", emoji: "🧴", tag: "", cls: "" },
-        { key: "pickup", title: "استلم بنفسك", emoji: "🥡", tag: "خصم 15%", cls: "tag-disc" },
-        { key: "stores", title: "المتاجر", emoji: "💐", tag: "", cls: "" },
-        { key: "beauty", title: "الجمال", emoji: "💄", tag: "جديد", cls: "tag-new" },
-        { key: "sweets", title: "الحلويات", emoji: "🍰", tag: "", cls: "" }
+        { k: "all", t: "المطاعم", e: "🍔", tag: "", c: "" },
+        { k: "mart", t: "طلبات مارت", e: "🛒", tag: "سريع", c: "t-fast" },
+        { k: "grocery", t: "البقالة", e: "🛍️", tag: "", c: "" },
+        { k: "health", t: "الصحة", e: "🧴", tag: "", c: "" },
+        { k: "pickup", t: "استلم بنفسك", e: "🥡", tag: "خصم 15%", c: "t-disc" },
+        { k: "stores", t: "المتاجر", e: "💐", tag: "", c: "" },
+        { k: "beauty", t: "الجمال", e: "💄", tag: "جديد", c: "t-new" },
+        { k: "sweets", t: "الحلويات", e: "🍰", tag: "", c: "" },
+        { k: "donate", t: "تبرع", e: "❤️", tag: "", c: "" }
+    ];
+
+    const BRANDS = [
+        { name: "Subway", logo: "🥪", offer: "عروض", id: 5 },
+        { name: "Pizza Hut", logo: "🍕", offer: "عروض", id: 6 },
+        { name: "Domino's", logo: "🍕", offer: "عروض", id: 7 },
+        { name: "McDonald's", logo: "🍔", offer: "عروض", id: 4 },
+        { name: "Starbucks", logo: "☕", offer: "عروض", id: 1 }
     ];
 
     const SUBCATS = [
-        { key: "all", title: "الكل", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=160&auto=format&fit=crop" },
-        { key: "عربي", title: "عربي", img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=160&auto=format&fit=crop" },
-        { key: "برغر", title: "برغر", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=160&auto=format&fit=crop" },
-        { key: "بيتزا", title: "بيتزا", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=160&auto=format&fit=crop" },
-        { key: "مشاوي", title: "مشاوي", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=160&auto=format&fit=crop" },
-        { key: "حلويات", title: "حلويات", img: "https://images.unsplash.com/photo-1579372786545-d24232daf58c?w=160&auto=format&fit=crop" }
+        { k: "all", t: "عرض الكل", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=180&auto=format&fit=crop" },
+        { k: "عربي", t: "عربي", img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=180&auto=format&fit=crop" },
+        { k: "بيتزا", t: "بيتزا", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=180&auto=format&fit=crop" },
+        { k: "مشاوي", t: "مشاوي", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=180&auto=format&fit=crop" },
+        { k: "برغر", t: "برغر", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=180&auto=format&fit=crop" },
+        { k: "شاورما", t: "شاورما", img: "https://images.unsplash.com/photo-1642783944285-c30b4d72c6df?w=180&auto=format&fit=crop" }
     ];
 
+    const CUISINES = ["أفغاني", "أمريكي", "عربي", "آسيوي", "برغر", "كريب", "دجاج", "فلافل", "إيطالي", "كباب", "لبناني", "مناقيش", "بيتزا", "شاورما", "سوشي", "تركي"];
+
     const RESTAURANTS = [
-        {
-            id: 1, name: "الضيعة - جبل الحسين", service: "all", subcat: "عربي", time: "25-35 دقيقة", rating: "4.7", free: true, promo: "عروض",
-            img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=800&auto=format&fit=crop",
-            groups: ["المقبلات", "الوجبات الشرقية", "المشروبات"],
-            menu: [
-                { id: 101, name: "وجبة مشاوي مشكلة", desc: "شيش طاووق، كباب، حمص، خبز ساخن", price: 6.5, oldPrice: 7.8, img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300&auto=format&fit=crop" },
-                { id: 102, name: "متومة خاصة", desc: "ثومية كريمية طازجة", price: 0.6, oldPrice: null, img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop" }
-            ]
-        },
-        {
-            id: 2, name: "مطعم وشاورما الشهبنذر", service: "all", subcat: "عربي", time: "20-35 دقيقة", rating: "4.0", free: true, promo: "خصم 130 على طلبك",
-            img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&auto=format&fit=crop",
-            groups: ["اختيارات على ذوقك", "عروض كاس العالم", "عليك 1 علينا 1"],
-            menu: [
-                { id: 201, name: "عرض وجبة السوبر", desc: "شاورما، بطاطا متبلة، مثومة عادية وحارة، مخلل", price: 3.22, oldPrice: 4.6, img: "https://images.unsplash.com/photo-1642783944285-c30b4d72c6df?w=300&auto=format&fit=crop" },
-                { id: 202, name: "عرض الشهبنذر العائلي", desc: "بروستد 8 قطع + بطاطا + كولسلو", price: 22.0, oldPrice: 25.0, img: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=300&auto=format&fit=crop" }
-            ]
-        },
-        {
-            id: 3, name: "آل برجر", service: "all", subcat: "برغر", time: "20-30 دقيقة", rating: "4.9", free: false, promo: "خصم 20% على منتجات مختارة",
-            img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop",
-            groups: ["برغر لحم", "برغر دجاج", "بطاطا"],
-            menu: [
-                { id: 301, name: "دبل تشيز برغر", desc: "شريحتان لحم مع صوص آل برجر", price: 4.9, oldPrice: 5.9, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300&auto=format&fit=crop" }
-            ]
-        },
-        {
-            id: 4, name: "بيتزا القيصر", service: "all", subcat: "بيتزا", time: "30-40 دقيقة", rating: "4.8", free: true, promo: "خصم 45%",
-            img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop",
-            groups: ["بيتزا كلاسيك", "أطباق جانبية"],
-            menu: [
-                { id: 401, name: "مارغريتا وسط", desc: "موزاريلا وصلصة طماطم", price: 4.0, oldPrice: 5.5, img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop" }
-            ]
-        }
+        { id: 1, name: "الضيعة - جبل الحسين", subcat: "عربي", time: "25-35 دقيقة", rating: "4.7", free: true, promo: "عروض", openMsg: "", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=800&auto=format&fit=crop", menu: [{ id: 11, name: "وجبة مشاوي مشكلة", desc: "شيش طاووق، كباب، حمص، خبز", price: 6.5, old: 7.8, img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300&auto=format&fit=crop" }] },
+        { id: 2, name: "مطعم وشاورما الشهبنذر", subcat: "شاورما", time: "20-35 دقيقة", rating: "4.0", free: true, promo: "خصم 130 على طلبك", openMsg: "التوصيل أوفر مع الطلب الجماعي", img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&auto=format&fit=crop", menu: [
+            { id: 21, name: "عرض وجبة السوبر", desc: "شاورما، بطاطا متبلة، مثومة عادية وحارة، مخلل", price: 3.22, old: 4.6, img: "https://images.unsplash.com/photo-1642783944285-c30b4d72c6df?w=300&auto=format&fit=crop" },
+            { id: 22, name: "متومة خاصة", desc: "ثومية كريمية طازجة", price: 0.6, old: 0.8, img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop" }
+        ] },
+        { id: 3, name: "بيتزا القيصر", subcat: "بيتزا", time: "30-40 دقيقة", rating: "4.8", free: true, promo: "خصم 45% على منتجات مختارة", openMsg: "", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop", menu: [{ id: 31, name: "مارغريتا وسط", desc: "موزاريلا وصلصة طماطم", price: 4.0, old: 5.5, img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop" }] },
+        { id: 4, name: "آل برجر", subcat: "برغر", time: "20-30 دقيقة", rating: "4.9", free: false, promo: "خصم 20% على منتجات مختارة", openMsg: "", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop", menu: [{ id: 41, name: "دبل تشيز برغر", desc: "شريحتان لحم مع صوص خاص", price: 4.9, old: 5.9, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300&auto=format&fit=crop" }] },
+        { id: 5, name: "صب واي", subcat: "برغر", time: "15-25 دقيقة", rating: "4.8", free: true, promo: "خصم حتى 30%", openMsg: "", img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=800&auto=format&fit=crop", menu: [{ id: 51, name: "ساندويش دجاج مشوي", desc: "خبز طازج وخضار", price: 3.4, old: 4.1, img: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=300&auto=format&fit=crop" }] },
+        { id: 6, name: "بيتزا هت", subcat: "بيتزا", time: "25-35 دقيقة", rating: "4.4", free: true, promo: "خصم حتى 14 د.أ", openMsg: "يغلق الساعة 01:45 صباحاً", img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=800&auto=format&fit=crop", menu: [{ id: 61, name: "Margherita", desc: "جبنة موزاريلا أصلية", price: 4.0, old: 5.0, img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300&auto=format&fit=crop" }] },
+        { id: 7, name: "دومينوز بيتزا", subcat: "بيتزا", time: "40 دقيقة", rating: "4.5", free: false, promo: "خصم حتى 20%", openMsg: "يغلق الساعة 01:30 صباحاً", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop", menu: [{ id: 71, name: "بطاطا ويدجز", desc: "مقرمشة مع توابل", price: 1.5, old: 2.0, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300&auto=format&fit=crop" }] }
     ];
 
     let state = {
-        country: localStorage.getItem("tl_country") || "الأردن",
-        area: localStorage.getItem("tl_area") || "جبل عمّان",
-        gpsUrl: "",
-        service: "all",
-        subcat: "all",
-        filter: "all",
-        user: JSON.parse(localStorage.getItem("tl_user") || "null"),
-        orders: JSON.parse(localStorage.getItem("tl_orders") || "[]"),
+        country: localStorage.getItem("tl_c") || "الأردن",
+        area: localStorage.getItem("tl_a") || "جبل عمّان",
+        gps: "", subcat: "all", filter: "all",
+        user: JSON.parse(localStorage.getItem("tl_u") || "null"),
+        orders: JSON.parse(localStorage.getItem("tl_o") || "[]"),
         cart: JSON.parse(localStorage.getItem("tl_cart") || '{"rest":"","items":[]}'),
-        prefs: JSON.parse(localStorage.getItem("tl_prefs") || "[]")
+        diet: JSON.parse(localStorage.getItem("tl_d") || "[]")
     };
+    let map, marker, pickedDish = null;
 
-    let mapInstance, mapMarker, currentDish = null, currentRestName = "";
     const fmt = v => `${Number(v).toFixed(2)} ${CURRENCY}`;
     const openModal = id => document.getElementById(id).classList.add("show");
     const closeModal = id => document.getElementById(id).classList.remove("show");
+    const closeScreen = id => document.getElementById(id).classList.remove("show");
+    function toast(m) { const el = document.getElementById("toast"); el.textContent = m; el.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 1700); }
 
-    function toast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg; el.style.display = "block";
-        clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = "none", 1700);
-    }
-
-    /* Country & Auth */
+    /* Flows */
     function openCountryScreen() {
-        document.getElementById("countryList").innerHTML = COUNTRIES.map(c =>
-            `<div class="country-item" onclick="pickCountry('${c.name}')"><span>${c.name}</span><span>${c.flag}</span></div>`
-        ).join("");
+        document.getElementById("countryList").innerHTML = COUNTRIES.map(c => `<div class="country-row" onclick="pickCountry('${c.n}')"><span>${c.n}</span><span>${c.f}</span></div>`).join("");
         document.getElementById("countryScreen").classList.add("show");
     }
-    function closeCountryScreen() { document.getElementById("countryScreen").classList.remove("show"); }
-    function pickCountry(name) {
-        state.country = name; localStorage.setItem("tl_country", name);
-        document.getElementById("countryPill").textContent = name;
-        closeCountryScreen(); syncAccount(); toast(`تم اختيار ${name}`);
-    }
+    function pickCountry(n) { state.country = n; localStorage.setItem("tl_c", n); closeScreen("countryScreen"); syncUI(); toast(`تم اختيار ${n}`); }
     function openAuthScreen() { document.getElementById("authScreen").classList.add("show"); }
-    function closeAuthScreen() { document.getElementById("authScreen").classList.remove("show"); }
     function finishLogin(name, phone, provider) {
-        state.user = { name, phone, provider };
-        localStorage.setItem("tl_user", JSON.stringify(state.user));
-        closeAuthScreen(); closeModal("infoModal"); syncAccount(); toast(`أهلاً ${name}`);
+        state.user = { name, phone, provider }; localStorage.setItem("tl_u", JSON.stringify(state.user));
+        closeModal("infoModal"); closeScreen("authScreen"); syncUI(); toast(`أهلاً ${name}`);
     }
-    function logoutUser() {
-        state.user = null; localStorage.removeItem("tl_user");
-        syncAccount(); toast("تم تسجيل الخروج");
-    }
-    function openPhoneLogin() {
-        openInfoModal("تسجيل الدخول بالهاتف", `
-            <input id="phInput" type="tel" placeholder="رقم الهاتف (مثال: 790000000)">
-            <input id="nmInput" placeholder="الاسم الكامل">
-            <button class="btn-orange" style="width:100%;" onclick="finishLogin(nmInput.value||'مستخدم', phInput.value||'000', 'Phone')">إرسال ومتابعة</button>
-        `);
-    }
-    function openGoogleChooser() {
-        openInfoModal("اختيار حساب جوجل", `
-            <div class="country-item" onclick="finishLogin('Aktham Alkhyraat','0790000001','Google')"><span>Aktham Alkhyraat</span><small>aktham@gmail.com</small></div>
-            <div class="country-item" onclick="finishLogin('Eng.aktham','0790000002','Google')"><span>Eng.aktham</span><small>eng@gmail.com</small></div>
-        `);
-    }
-    function openFacebookConsent() {
-        openInfoModal("Talabat يطلب الوصول إلى الفيسبوك", `
-            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">الاسم وصورة الملف الشخصي وعنوان البريد الإلكتروني.</p>
-            <button class="btn-orange" style="width:100%;background:#1877f2;margin-bottom:8px;" onclick="finishLogin('Aktham','0790000003','Facebook')">متابعة باسم Aktham</button>
-            <button class="btn-gray" onclick="closeModal('infoModal')">إلغاء</button>
-        `);
-    }
+    function logout() { state.user = null; localStorage.removeItem("tl_u"); syncUI(); toast("تم تسجيل الخروج"); }
 
-    /* Map & GPS */
-    function openLocationSheet() {
-        document.getElementById("locAreaInput").value = state.area;
-        openModal("locModal");
+    function openPhoneAuth() { openInfo("تسجيل الدخول بالهاتف", `<input id="pNum" type="tel" placeholder="رقم الهاتف"><input id="pName" placeholder="الاسم الكامل"><button class="btn-or" style="width:100%;" onclick="finishLogin(pName.value||'مستخدم',pNum.value||'000','Phone')">متابعة</button>`); }
+    function openGoogleAuth() { openInfo("اختيار حساب", `<div class="country-row" onclick="finishLogin('Aktham Alkhyraat','0790000001','Google')"><span>Aktham Alkhyraat</span><small>aktham@gmail.com</small></div><div class="country-row" onclick="finishLogin('Eng.aktham','0790000002','Google')"><span>Eng.aktham</span><small>eng@gmail.com</small></div>`); }
+    function openFacebookAuth() { openInfo("Talabat يطلب الوصول إلى الفيسبوك", `<p style="font-size:13px;color:var(--muted);margin-bottom:10px;">الاسم وصورة الملف الشخصي والبريد الإلكتروني.</p><button class="auth-btn fb" onclick="finishLogin('Aktham','0790000003','Facebook')">متابعة باسم Aktham</button>`); }
+
+    function openLocSheet() {
+        document.getElementById("locInput").value = state.area; openModal("locModal");
         setTimeout(() => {
-            if (!mapInstance) {
-                mapInstance = L.map("mapCanvas").setView([31.9539, 35.9106], 14);
-                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OSM" }).addTo(mapInstance);
-                mapMarker = L.marker([31.9539, 35.9106], { draggable: true }).addTo(mapInstance);
-                mapMarker.on("dragend", () => {
-                    const { lat, lng } = mapMarker.getLatLng();
-                    state.gpsUrl = `https://maps.google.com/?q=${lat},${lng}`;
-                });
+            if (!map) {
+                map = L.map("mapBox").setView([31.9539, 35.9106], 14);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+                marker = L.marker([31.9539, 35.9106], { draggable: true }).addTo(map);
+                marker.on("dragend", () => { const { lat, lng } = marker.getLatLng(); state.gps = `https://maps.google.com/?q=${lat},${lng}`; });
             }
-            mapInstance.invalidateSize();
+            map.invalidateSize();
         }, 120);
     }
-    function useGPSOnMap() {
+    function gpsPin() {
         if (!navigator.geolocation) return toast("GPS غير مدعوم");
-        toast("جاري تحديد الموقع...");
         navigator.geolocation.getCurrentPosition(p => {
             const { latitude: lat, longitude: lng } = p.coords;
-            state.gpsUrl = `https://maps.google.com/?q=${lat},${lng}`;
-            if (mapInstance && mapMarker) { mapInstance.setView([lat, lng], 16); mapMarker.setLatLng([lat, lng]); }
-            toast("تم تحديد موقعك على الخريطة");
-        }, () => toast("تعذر الوصول إلى GPS"));
+            state.gps = `https://maps.google.com/?q=${lat},${lng}`;
+            if (map && marker) { map.setView([lat, lng], 16); marker.setLatLng([lat, lng]); }
+            toast("تم تحديد موقعك");
+        }, () => toast("تعذر تحديد الموقع"));
     }
-    function confirmLocation() {
-        const val = document.getElementById("locAreaInput").value.trim() || "موقعي الحالي";
-        state.area = val; localStorage.setItem("tl_area", val);
-        document.getElementById("areaLabel").textContent = val;
-        closeModal("locModal"); toast("تم تأكيد العنوان");
-    }
+    function confirmLoc() { state.area = locInput.value.trim() || "موقعي الحالي"; localStorage.setItem("tl_a", state.area); closeModal("locModal"); syncUI(); toast("تم تأكيد العنوان"); }
 
-    /* Rendering */
+    /* Renders */
     function renderServices() {
-        document.getElementById("servicesGrid").innerHTML = SERVICES.map(s => `
-            <div class="service-tile ${state.service === s.key ? "active" : ""}" onclick="pickService('${s.key}')">
-                ${s.tag ? `<span class="badge-tag ${s.cls}">${s.tag}</span>` : ""}
-                <div class="service-soft-bg">${s.emoji}</div>
-                <div class="service-title">${s.title}</div>
-            </div>
-        `).join("");
+        svcGrid.innerHTML = SERVICES.map(s => `<div class="svc-tile ${state.filter === s.k ? "active" : ""}" onclick="toast('${s.t}')">${s.tag ? `<span class="svc-tag ${s.c}">${s.tag}</span>` : ""}<div class="svc-blur">${s.e}</div><div class="svc-title">${s.t}</div></div>`).join("");
     }
-    function pickService(key) { state.service = key; renderServices(); renderRestaurants(); }
-
+    function renderBrands() {
+        brandsRow.innerHTML = BRANDS.map(b => `<div class="brand-card" onclick="openMenu(${b.id})"><div class="brand-logo">${b.logo}</div><strong style="font-size:12px;">${b.name}</strong><br><span class="brand-offer">${b.offer}</span></div>`).join("");
+    }
     function renderSubcats() {
-        document.getElementById("subcatsBar").innerHTML = SUBCATS.map(c => `
-            <div class="subcat-chip ${state.subcat === c.key ? "active" : ""}" onclick="pickSubcat('${c.key}')">
-                <img src="${c.img}" alt="${c.title}"><span>${c.title}</span>
-            </div>
-        `).join("");
+        subcatsBar.innerHTML = SUBCATS.map(c => `<div class="subcat ${state.subcat === c.k ? "active" : ""}" onclick="pickSub('${c.k}')"><img src="${c.img}" alt="${c.t}"><span>${c.t}</span></div>`).join("");
     }
-    function pickSubcat(key) { state.subcat = key; renderSubcats(); renderRestaurants(); }
-    function setFilter(f, btn) {
-        state.filter = f;
-        document.querySelectorAll(".fpill").forEach(x => x.classList.remove("active"));
-        btn.classList.add("active");
-        renderRestaurants();
-    }
+    function pickSub(k) { state.subcat = k; renderSubcats(); renderRestaurants(); }
+    function setFilter(f, btn) { state.filter = f; document.querySelectorAll(".fpill").forEach(x => x.classList.remove("active")); btn.classList.add("active"); renderRestaurants(); }
 
     function renderRestaurants() {
-        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const q = searchInput.value.trim().toLowerCase();
         const list = RESTAURANTS.filter(r =>
             (state.subcat === "all" || r.subcat === state.subcat) &&
             (state.filter === "all" || (state.filter === "free" && r.free) || (state.filter === "rating" && parseFloat(r.rating) >= 4.5) || (state.filter === "promo" && r.promo)) &&
             (!q || r.name.toLowerCase().includes(q) || r.subcat.toLowerCase().includes(q))
         );
-        document.getElementById("restaurantsList").innerHTML = list.length ? list.map(r => `
+        restList.innerHTML = list.length ? list.map(r => `
             <div class="rest-card" onclick="openMenu(${r.id})">
                 <img class="rest-img" src="${r.img}" alt="${r.name}" loading="lazy">
                 <div class="rest-body">
-                    <div>
-                        <h4>${r.name}</h4>
-                        <p>${r.subcat} • ${r.time} • ${r.free ? "توصيل مجاني" : fmt(DELIVERY_FEE)}</p>
-                        ${r.promo ? `<span class="promo-tag">${r.promo}</span>` : ""}
-                    </div>
-                    <div class="rating-box">⭐ ${r.rating}</div>
+                    <div><h4>${r.name}</h4><p>${r.subcat} • ${r.time} • ${r.free ? "مجاني" : fmt(DELIVERY_FEE)}</p>${r.promo ? `<span class="promo-chip">${r.promo}</span>` : ""}</div>
+                    <div class="rate-box">⭐ ${r.rating}</div>
                 </div>
             </div>
-        `).join("") : `<p style="color:var(--muted);padding:12px 0;">لا توجد مطاعم مطابقة.</p>`;
+        `).join("") : `<p style="color:var(--muted);padding:12px 0;">لا توجد نتائج.</p>`;
     }
 
     function openMenu(id) {
-        const r = RESTAURANTS.find(x => x.id === id);
-        if (!r) return;
-        currentRestName = r.name;
-        document.getElementById("homeMainView").style.display = "none";
-        document.getElementById("menuView").style.display = "block";
-        document.getElementById("menuHeader").innerHTML = `
-            <img class="menu-hero" src="${r.img}" alt="${r.name}">
-            <div class="menu-card">
-                <h3>${r.name}</h3>
-                <p style="font-size:13px;color:var(--muted);">${r.subcat} • ${r.time} • ⭐ ${r.rating}</p>
-                <div class="group-bar">${r.groups.map(g => `<span class="group-chip">${g}</span>`).join("")}</div>
-            </div>
-        `;
-        document.getElementById("menuItems").innerHTML = r.menu.map(d => `
-            <div class="dish-row" onclick="openDishModal(${r.id},${d.id})">
-                <div>
-                    <strong>${d.name}</strong>
-                    <p style="font-size:12px;color:var(--muted);margin:3px 0;">${d.desc}</p>
-                    <strong style="color:var(--primary);">${fmt(d.price)}</strong>
-                    ${d.oldPrice ? `<span class="price-strike">${fmt(d.oldPrice)}</span>` : ""}
-                </div>
-                <img class="dish-img" src="${d.img}" alt="${d.name}">
-            </div>
-        `).join("");
+        const r = RESTAURANTS.find(x => x.id === id); if (!r) return;
+        homeMain.style.display = "none"; menuView.style.display = "block";
+        menuHeader.innerHTML = `<img class="menu-hero" src="${r.img}" alt="${r.name}"><div class="menu-box"><h3>${r.name}</h3><p style="font-size:12px;color:var(--muted);">${r.subcat} • ${r.time} • ⭐ ${r.rating}</p>${r.openMsg ? `<div class="group-alert"><span>${r.openMsg}</span><button class="pill" style="background:var(--primary);" onclick="toast('الطلب الجماعي مفعّل')">الطلب الجماعي</button></div>` : ""}</div>`;
+        menuList.innerHTML = r.menu.map(d => `<div class="dish-card" onclick="openDish(${r.id},${d.id})"><div><strong>${d.name}</strong><p style="font-size:12px;color:var(--muted);margin:3px 0;">${d.desc}</p><strong style="color:var(--primary);">${fmt(d.price)}</strong>${d.old ? `<span class="strike">${fmt(d.old)}</span>` : ""}</div><img class="dish-img" src="${d.img}" alt="${d.name}"></div>`).join("");
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function closeMenu() {
-        document.getElementById("menuView").style.display = "none";
-        document.getElementById("homeMainView").style.display = "block";
-    }
+    function closeMenu() { menuView.style.display = "none"; homeMain.style.display = "block"; }
 
-    function openDishModal(restId, dishId) {
-        const r = RESTAURANTS.find(x => x.id === restId);
-        const d = r.menu.find(x => x.id === dishId);
-        currentDish = { restName: r.name, ...d };
-        document.getElementById("dishSheetBody").innerHTML = `
-            <img src="${d.img}" style="width:100%;height:170px;object-fit:cover;border-radius:14px;margin-bottom:10px;">
-            <h3>${d.name}</h3>
-            <p style="font-size:13px;color:var(--muted);margin:6px 0 10px;">${d.desc}</p>
-            <textarea id="dishNote" rows="2" placeholder="لديك ملاحظات إضافية؟ أضف ملاحظة"></textarea>
-            <div style="display:flex;gap:10px;align-items:center;">
-                <input id="dishQty" type="number" min="1" value="1" style="width:76px;margin:0;text-align:center;">
-                <button class="btn-orange" style="flex:1;padding:12px;" onclick="addDishToCart()">أضف للسلة • ${fmt(d.price)}</button>
-            </div>
-            <button class="btn-gray" style="margin-top:8px;" onclick="closeModal('dishModal')">إغلاق</button>
-        `;
+    function openDish(restId, dishId) {
+        const r = RESTAURANTS.find(x => x.id === restId), d = r.menu.find(x => x.id === dishId);
+        pickedDish = { rest: r.name, ...d };
+        dishBody.innerHTML = `<img src="${d.img}" style="width:100%;height:170px;object-fit:cover;border-radius:14px;margin-bottom:10px;"><h3>${d.name}</h3><p style="font-size:13px;color:var(--muted);margin:6px 0 10px;">${d.desc}</p><textarea id="dNote" rows="2" placeholder="لديك ملاحظات إضافية؟ أضف ملاحظة"></textarea><div style="display:flex;gap:10px;"><input id="dQty" type="number" min="1" value="1" style="width:76px;margin:0;text-align:center;"><button class="btn-or" style="flex:1;" onclick="addDish()">أضف للسلة • ${fmt(d.price)}</button></div><button class="btn-gray" style="margin-top:8px;" onclick="closeModal('dishModal')">إغلاق</button>`;
         openModal("dishModal");
     }
-    function addDishToCart() {
-        const qty = Math.max(1, parseInt(document.getElementById("dishQty").value || "1", 10));
-        const note = document.getElementById("dishNote").value.trim();
-        if (state.cart.items.length && state.cart.rest !== currentDish.restName) {
-            if (!confirm(`تبديل السلة إلى ${currentDish.restName}؟`)) return;
-            state.cart.items = [];
-        }
-        state.cart.rest = currentDish.restName;
-        state.cart.items.push({ id: currentDish.id, name: currentDish.name, price: currentDish.price, qty, note });
+    function addDish() {
+        const qty = Math.max(1, parseInt(dQty.value || "1", 10)), note = dNote.value.trim();
+        if (state.cart.items.length && state.cart.rest !== pickedDish.rest) { if (!confirm(`تبديل السلة إلى ${pickedDish.rest}؟`)) return; state.cart.items = []; }
+        state.cart.rest = pickedDish.rest;
+        state.cart.items.push({ id: pickedDish.id, name: pickedDish.name, price: pickedDish.price, qty, note });
         localStorage.setItem("tl_cart", JSON.stringify(state.cart));
-        closeModal("dishModal"); syncCartBar(); toast("تمت الإضافة للسلة");
+        closeModal("dishModal"); syncCart(); toast("تمت الإضافة للسلة");
     }
 
-    function syncCartBar() {
-        const count = state.cart.items.reduce((s, i) => s + i.qty, 0);
-        const bar = document.getElementById("cartFloat");
-        if (!count) return bar.style.display = "none";
+    function syncCart() {
+        const c = state.cart.items.reduce((s, i) => s + i.qty, 0);
+        if (!c) return cartFloat.style.display = "none";
         const sub = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0);
-        bar.style.display = "flex";
-        document.getElementById("floatCount").textContent = `${count} عناصر`;
-        document.getElementById("floatTotal").textContent = fmt(sub + DELIVERY_FEE);
+        cartFloat.style.display = "flex"; floatCount.textContent = `${c} عناصر`; floatTotal.textContent = fmt(sub + DELIVERY_FEE);
     }
-    function openCartModal() {
-        document.getElementById("chkName").value = state.user?.name || "";
-        document.getElementById("chkPhone").value = state.user?.phone || "";
-        document.getElementById("chkAddress").value = state.area;
-        renderCartModal(); openModal("cartModal");
-    }
-    function renderCartModal() {
-        document.getElementById("cartList").innerHTML = state.cart.items.length ? state.cart.items.map((i, idx) => `
-            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;">
-                <div><strong>${i.name} ×${i.qty}</strong>${i.note ? `<br><small style="color:var(--muted);">ملاحظة: ${i.note}</small>` : ""}</div>
-                <strong>${fmt(i.price * i.qty)}</strong>
-            </div>
-        `).join("") : `<p style="color:var(--muted);">السلة فارغة</p>`;
+    function openCart() {
+        chkName.value = state.user?.name || ""; chkPhone.value = state.user?.phone || ""; chkAddr.value = state.area;
+        cartItems.innerHTML = state.cart.items.length ? state.cart.items.map(i => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;"><div><strong>${i.name} ×${i.qty}</strong>${i.note ? `<br><small style="color:var(--muted);">ملاحظة: ${i.note}</small>` : ""}</div><strong>${fmt(i.price * i.qty)}</strong></div>`).join("") : `<p style="color:var(--muted);">السلة فارغة</p>`;
         const sub = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0);
-        document.getElementById("cartSummary").innerHTML = state.cart.items.length
-            ? `المجموع: ${fmt(sub)} + توصيل ${fmt(DELIVERY_FEE)} = <strong>${fmt(sub + DELIVERY_FEE)}</strong>` : "";
+        cartTot.innerHTML = state.cart.items.length ? `المجموع: ${fmt(sub)} + توصيل ${fmt(DELIVERY_FEE)} = <strong>${fmt(sub + DELIVERY_FEE)}</strong>` : "";
+        openModal("cartModal");
     }
-    function clearCart() { state.cart = { rest: "", items: [] }; localStorage.setItem("tl_cart", JSON.stringify(state.cart)); syncCartBar(); renderCartModal(); }
-    function sendWhatsApp() {
+    function clearCart() { state.cart = { rest: "", items: [] }; localStorage.setItem("tl_cart", JSON.stringify(state.cart)); syncCart(); openCart(); }
+    function sendWA() {
         if (!state.cart.items.length) return toast("السلة فارغة");
-        const name = chkName.value.trim(), phone = chkPhone.value.trim(), addr = chkAddress.value.trim();
-        if (!name || !phone || !addr) return toast("أكمل بيانات التوصيل");
-        const sub = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0);
-        const total = sub + DELIVERY_FEE;
+        if (!chkName.value.trim() || !chkPhone.value.trim() || !chkAddr.value.trim()) return toast("أكمل بيانات التوصيل");
+        const sub = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0), total = sub + DELIVERY_FEE;
         const lines = state.cart.items.map((i, k) => `${k + 1}. ${i.name} ×${i.qty}${i.note ? ` (${i.note})` : ""}`).join("\n");
-        let msg = `*طلب جديد - طلبات*\nالدولة: ${state.country}\nالمطعم: ${state.cart.rest}\nالاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${addr}\n`;
-        if (state.gpsUrl) msg += `GPS: ${state.gpsUrl}\n`;
+        let msg = `*طلب جديد - talabat*\nالدولة: ${state.country}\nالمطعم: ${state.cart.rest}\nالاسم: ${chkName.value}\nالموبايل: ${chkPhone.value}\nالعنوان: ${chkAddr.value}\n`;
+        if (state.gps) msg += `GPS: ${state.gps}\n`;
         msg += `\n${lines}\nالإجمالي: ${fmt(total)}`;
         state.orders.unshift({ date: new Date().toLocaleString("ar"), rest: state.cart.rest, total: fmt(total) });
-        localStorage.setItem("tl_orders", JSON.stringify(state.orders));
-        renderOrders();
+        localStorage.setItem("tl_o", JSON.stringify(state.orders)); renderOrders();
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    /* Account Sub-screens */
-    function openInfoModal(title, html) {
-        document.getElementById("infoBody").innerHTML = `<h3 style="margin-bottom:10px;">${title}</h3><div>${html}</div><button class="btn-gray" style="margin-top:12px;" onclick="closeModal('infoModal')">إغلاق</button>`;
-        openModal("infoModal");
+    /* Account Modals */
+    function openInfo(t, h) { infoBody.innerHTML = `<h3 style="margin-bottom:10px;">${t}</h3><div>${h}</div><button class="btn-gray" style="margin-top:12px;" onclick="closeModal('infoModal')">إغلاق</button>`; openModal("infoModal"); }
+    function openRewards() { openInfo("المكافآت • شاورما دايماً", "<p style='font-size:13px;color:var(--muted);'>خصم حتى 0.60 دينار مقابل 500 نقطة على شاورما الكرم العربي، شاورمرز، نجم الدين، وبلايت دونت.</p>"); }
+    function openDietModal() {
+        const opts = ["نباتي", "نباتي بحت", "عضوي", "مناسب للكيتو", "عالي بالبروتين", "قليل السكر", "لا أتبع حمية غذائية"];
+        openInfo("التفضيلات", opts.map(o => `<label style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #f1f5f9;"><input type="checkbox" ${state.diet.includes(o) ? "checked" : ""} onchange="toggleDiet('${o}')">${o}</label>`).join(""));
     }
-    function openPrefsModal() {
-        const opts = ["نباتي", "نباتي بحت", "مناسب للكيتو", "عالي بالبروتين", "قليل السكر", "لا أتبع حمية غذائية"];
-        openInfoModal("التفضيلات الغذائية", opts.map(o => `
-            <label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;">
-                <input type="checkbox" ${state.prefs.includes(o) ? "checked" : ""} onchange="togglePref('${o}')"> ${o}
-            </label>
-        `).join(""));
-    }
-    function togglePref(o) {
-        state.prefs = state.prefs.includes(o) ? state.prefs.filter(x => x !== o) : [...state.prefs, o];
-        localStorage.setItem("tl_prefs", JSON.stringify(state.prefs));
-    }
-    function openChallengesModal() {
-        openInfoModal("التحديات", `<p style="font-size:13px;color:var(--muted);">صالح • مكتمل • منتهي الصلاحية<br><br>لم تكمل أي تحدٍ بعد.</p>`);
-    }
-    function openPayModal() {
-        openInfoModal("talabat pay", `<p><strong>رصيدك:</strong> 0.000 ${CURRENCY}</p><p style="font-size:12px;color:var(--muted);margin-top:6px;">لا توجد معاملات حتى الآن.</p>`);
-    }
-    function openProModal() {
-        openInfoModal("talabat pro", `<p style="font-size:14px;font-weight:800;color:var(--pro);">الباقة العائلية / الفردية</p><p style="font-size:13px;color:var(--muted);margin-top:6px;">توصيل مجاني وعروض حصرية على الطلبات المؤهلة.</p>`);
-    }
+    function toggleDiet(o) { state.diet = state.diet.includes(o) ? state.diet.filter(x => x !== o) : [...state.diet, o]; localStorage.setItem("tl_d", JSON.stringify(state.diet)); }
+    function openChallenges() { openInfo("التحديات", "<p style='font-size:13px;color:var(--muted);'>صالح • مكتمل • منتهي الصلاحية<br><br>لم تكمل أي تحدٍ بعد.</p>"); }
+    function openPay() { openInfo("talabat pay", `<p><strong>رصيدك:</strong> 0.000 ${CURRENCY}</p><p style="font-size:12px;color:var(--muted);margin-top:6px;">بيانات بطاقتك مشفرة ومحمية • لا توجد معاملات بعد.</p>`); }
+    function openPro() { openInfo("talabat pro", "<p style='font-weight:800;color:var(--pro);'>الباقة العائلية / الفردية</p><p style='font-size:13px;color:var(--muted);margin-top:6px;'>توصيل مجاني وعروض حصرية حتى 50% على الطلبات المؤهلة.</p>"); }
+    function openCuisinesModal() { openInfo("المطابخ", `<div style="display:flex;flex-wrap:wrap;gap:7px;">${CUISINES.map(c => `<button class="fpill" onclick="searchInput.value='${c}';renderRestaurants();closeModal('infoModal');">${c}</button>`).join("")}</div>`); }
 
-    function switchTab(tab) {
-        tabHome.style.display = tab === "home" ? "block" : "none";
-        tabOrders.style.display = tab === "orders" ? "block" : "none";
-        tabAccount.style.display = tab === "account" ? "block" : "none";
-        navHome.classList.toggle("active", tab === "home");
-        navOrders.classList.toggle("active", tab === "orders");
-        navAccount.classList.toggle("active", tab === "account");
+    function switchTab(t) {
+        tabHome.style.display = t === "home" ? "block" : "none";
+        tabOrders.style.display = t === "orders" ? "block" : "none";
+        tabAccount.style.display = t === "account" ? "block" : "none";
+        navHome.classList.toggle("active", t === "home"); navOrders.classList.toggle("active", t === "orders"); navAccount.classList.toggle("active", t === "account");
     }
     function renderOrders() {
-        document.getElementById("ordersContainer").innerHTML = state.orders.length ? state.orders.map(o => `
-            <div class="acc-item"><div><strong>${o.rest}</strong><br><small style="color:var(--muted);">${o.date}</small></div><strong>${o.total}</strong></div>
-        `).join("") : `<div style="padding:18px;text-align:center;color:var(--muted);">لا توجد طلبات سابقة بعد.</div>`;
+        ordersBox.innerHTML = state.orders.length ? state.orders.map(o => `<div class="acc-row"><div><strong>${o.rest}</strong><br><small style="color:var(--muted);">${o.date}</small></div><strong>${o.total}</strong></div>`).join("") : `<div style="padding:18px;text-align:center;color:var(--muted);">لا توجد طلبات سابقة بعد.</div>`;
     }
-    function syncAccount() {
-        document.getElementById("countryPill").textContent = state.country;
-        document.getElementById("areaLabel").textContent = state.area;
-        const logged = !!state.user;
-        document.getElementById("homeLoginBanner").style.display = logged ? "none" : "flex";
-        document.getElementById("accName").textContent = logged ? state.user.name : "زائر";
-        document.getElementById("accAvatar").textContent = logged ? state.user.name[0].toUpperCase() : "t";
-        document.getElementById("accSub").textContent = logged ? `${state.country} • ${state.user.provider}` : `${state.country} • اضغط لتسجيل الدخول`;
-        document.getElementById("accAuthBtn").textContent = logged ? "تبديل" : "دخول";
-        document.getElementById("logoutRow").style.display = logged ? "flex" : "none";
+    function syncUI() {
+        countryBtn.textContent = state.country; areaTxt.textContent = state.area;
+        const ok = !!state.user;
+        loginBanner.style.display = ok ? "none" : "flex";
+        accName.textContent = ok ? state.user.name : "زائر";
+        accAvatar.textContent = ok ? state.user.name[0].toUpperCase() : "t";
+        accSub.textContent = ok ? `${state.country} • ${state.user.provider}` : `${state.country} • اضغط لتسجيل الدخول`;
+        accBtn.textContent = ok ? "تبديل" : "دخول";
+        logoutRow.style.display = ok ? "flex" : "none";
     }
 
-    renderServices(); renderSubcats(); renderRestaurants(); renderOrders(); syncAccount(); syncCartBar();
-    setTimeout(() => { splash.classList.add("hide"); setTimeout(() => splash.remove(), 350); }, 1000);
+    renderServices(); renderBrands(); renderSubcats(); renderRestaurants(); renderOrders(); syncUI(); syncCart();
+    setTimeout(() => { splash.classList.add("hide"); setTimeout(() => splash.remove(), 350); }, 1100);
 </script>
 </body>
 </html>
