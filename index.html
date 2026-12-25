@@ -4,519 +4,768 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>طلبات - Talabat Clone</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
         :root {
             --primary: #ff5a00;
-            --primary-dark: #e24f00;
-            --bg: #f5f5f7;
+            --primary-dark: #dc4c00;
+            --bg: #f6f6f8;
             --card: #ffffff;
-            --tile: #f4f3f1;
+            --tile: #f4f2ef;
             --text: #1c1c1e;
             --muted: #6b7280;
             --border: #e5e7eb;
             --whatsapp: #25d366;
+            --pro: #7e22ce;
         }
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 138px; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 122px; overflow-x: hidden; }
 
         /* Splash */
         .splash {
             position: fixed; inset: 0; background: var(--primary); color: #fff;
-            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px;
-            z-index: 900; transition: opacity 0.3s ease;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
+            z-index: 950; transition: opacity 0.35s ease;
         }
         .splash.hide { opacity: 0; pointer-events: none; }
-        .splash-logo { font-size: 46px; font-weight: 900; line-height: 1; }
+        .splash-box { background: #2c130d; color: #fff; font-size: 38px; font-weight: 900; padding: 10px 22px; border-radius: 10px; letter-spacing: -1px; }
+        .dots-loader { display: flex; gap: 6px; }
+        .dots-loader span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.75); animation: pulse 1s infinite alternate; }
+        .dots-loader span:nth-child(2) { animation-delay: 0.2s; }
+        .dots-loader span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes pulse { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
 
-        /* Curved Orange Header */
+        /* Fullscreen Flows (Country / Auth) */
+        .full-screen {
+            position: fixed; inset: 0; background: #fff; z-index: 800;
+            display: none; flex-direction: column; overflow-y: auto;
+        }
+        .full-screen.show { display: flex; }
+        .fs-top {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; z-index: 5;
+        }
+        .fs-top h2 { font-size: 18px; font-weight: 900; }
+        .icon-btn { background: #f3f4f6; border: none; width: 36px; height: 36px; border-radius: 999px; font-size: 17px; font-weight: 800; cursor: pointer; }
+        .country-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 18px; border-bottom: 1px solid #f1f5f9; font-size: 16px; font-weight: 700; cursor: pointer;
+        }
+        .country-item:active { background: #fff4ed; }
+
+        .auth-hero {
+            background: #fdf5ef; padding: 26px 20px 22px; text-align: center;
+            border-bottom-left-radius: 26px; border-bottom-right-radius: 26px;
+        }
+        .auth-brand { color: var(--primary); font-size: 36px; font-weight: 900; margin-bottom: 10px; }
+        .auth-stickers { display: flex; justify-content: center; gap: 12px; font-size: 28px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.08)); }
+        .auth-body { padding: 22px 18px; display: flex; flex-direction: column; gap: 11px; max-width: 440px; width: 100%; margin: auto; }
+        .auth-btn {
+            width: 100%; padding: 13px 14px; border-radius: 12px; font-size: 15px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; border: 1.5px solid var(--border); background: #fff;
+        }
+        .auth-btn.fb { background: #1877f2; color: #fff; border-color: #1877f2; }
+        .auth-btn.google { color: #1f2937; }
+        .auth-btn.phone { color: var(--text); }
+
+        /* Header */
         .hero-header {
-            background: var(--primary);
-            color: #fff;
-            padding: 14px 16px 22px;
-            border-bottom-left-radius: 22px;
-            border-bottom-right-radius: 22px;
-            position: sticky; top: 0; z-index: 100;
-            box-shadow: 0 4px 14px rgba(255,90,0,0.18);
+            background: var(--primary); color: #fff; padding: 12px 16px 18px;
+            border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+            position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(255,90,0,0.18);
         }
-        .loc-row {
-            display: flex; justify-content: space-between; align-items: center; gap: 8px;
-            margin-bottom: 12px;
-        }
-        .loc-btn {
-            background: none; border: none; color: #fff; font-size: 15px; font-weight: 800;
-            display: flex; align-items: center; gap: 6px; cursor: pointer; text-align: right;
-        }
-        .loc-sub { font-size: 12px; opacity: 0.9; font-weight: 600; }
-        .header-mini-btns { display: flex; gap: 6px; }
-        .mini-pill {
-            background: rgba(255,255,255,0.2); color: #fff; border: none;
-            padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
-        }
+        .loc-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .loc-trigger { background: none; border: none; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .hdr-pills { display: flex; gap: 6px; }
+        .hdr-pill { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; }
         .search-wrap { position: relative; }
-        .search-box {
-            width: 100%; padding: 12px 40px 12px 14px; border: none; border-radius: 14px;
-            font-size: 14px; outline: none; background: #fff; color: var(--text);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        }
-        .search-icon { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: #666; font-size: 15px; }
+        .search-box { width: 100%; padding: 11px 38px 11px 14px; border: none; border-radius: 13px; font-size: 14px; outline: none; background: #fff; color: var(--text); }
+        .search-ico { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
 
-        .container { max-width: 660px; margin: auto; padding: 14px 0 8px; }
+        .container { max-width: 680px; margin: auto; padding: 12px 0 10px; }
         .px { padding: 0 16px; }
 
-        /* 2-Row Horizontal Service Grid */
+        /* Blurry/Soft Service Tiles */
         .services-grid {
-            display: grid;
-            grid-auto-flow: column;
-            grid-template-rows: repeat(2, auto);
-            gap: 10px;
-            overflow-x: auto;
-            padding: 6px 16px 12px;
-            scrollbar-width: none;
+            display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto);
+            gap: 10px; overflow-x: auto; padding: 8px 16px 12px; scrollbar-width: none;
         }
         .services-grid::-webkit-scrollbar { display: none; }
         .service-tile {
-            width: 92px; background: var(--tile); border-radius: 14px;
-            padding: 10px 6px 8px; text-align: center; position: relative;
-            cursor: pointer; border: 1.5px solid transparent; transition: 0.15s;
+            width: 94px; background: var(--tile); border-radius: 16px; padding: 10px 6px 8px;
+            text-align: center; position: relative; cursor: pointer; border: 1.5px solid transparent;
         }
-        .service-tile.active { border-color: var(--primary); background: #fff6f0; }
-        .service-emoji { font-size: 30px; line-height: 1.2; margin-bottom: 6px; display: block; }
-        .service-title { font-size: 12px; font-weight: 800; color: var(--text); }
-        .tag-badge {
+        .service-tile.active { border-color: var(--primary); background: #fff3eb; }
+        .service-soft-bg {
+            width: 54px; height: 42px; margin: 0 auto 5px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center; font-size: 28px;
+            background: radial-gradient(circle, rgba(255,90,0,0.22) 0%, rgba(255,255,255,0) 72%);
+            filter: saturate(1.1);
+        }
+        .service-title { font-size: 12px; font-weight: 800; }
+        .badge-tag {
             position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
-            font-size: 10px; font-weight: 800; color: #fff; padding: 1px 7px;
-            border-radius: 999px; white-space: nowrap;
+            font-size: 10px; font-weight: 900; color: #fff; padding: 1px 7px; border-radius: 999px;
         }
         .tag-fast { background: #16a34a; }
         .tag-new { background: #2563eb; }
+        .tag-disc { background: #dc2626; }
 
-        /* Promo Carousel */
-        .promo-slider {
-            display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
-            padding: 2px 16px 8px; scrollbar-width: none;
+        /* Login Banner on Home */
+        .login-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 16px;
+            padding: 14px; margin: 0 16px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
         }
+        .login-card h4 { font-size: 15px; font-weight: 900; }
+        .login-card p { font-size: 12px; color: var(--muted); }
+        .btn-orange { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; }
+
+        /* Banners */
+        .promo-slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 16px 8px; scrollbar-width: none; }
         .promo-slider::-webkit-scrollbar { display: none; }
         .promo-card {
-            min-width: 100%; scroll-snap-align: center;
-            background: linear-gradient(120deg, #f3ece6, #ffe7d6);
-            border-radius: 18px; padding: 18px; display: flex; justify-content: space-between;
-            align-items: center; gap: 12px; border: 1px solid #eadfd6;
+            min-width: 100%; scroll-snap-align: center; border-radius: 18px; padding: 18px;
+            background: linear-gradient(125deg, #f3ebe4, #ffe5d2); display: flex; justify-content: space-between; align-items: center;
         }
-        .promo-badge {
-            display: inline-block; background: var(--primary); color: #fff;
-            font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px; margin-bottom: 6px;
-        }
-        .promo-card h3 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+        .promo-card.alt { background: linear-gradient(125deg, #fee2e2, #ffedd5); }
+        .promo-card h3 { font-size: 18px; font-weight: 900; margin: 4px 0; }
         .promo-card p { font-size: 13px; color: #4b5563; }
-        .promo-art { font-size: 52px; flex-shrink: 0; }
-        .dots { display: flex; justify-content: center; gap: 6px; margin: 4px 0 14px; }
-        .dot { width: 7px; height: 7px; border-radius: 999px; background: #d1d5db; border: none; }
-        .dot.active { width: 18px; background: var(--text); }
+        .sec-title { font-size: 16px; font-weight: 900; margin: 12px 0 9px; }
 
-        /* Save More Section */
-        .section-title { font-size: 16px; font-weight: 900; margin: 6px 0 10px; }
-        .save-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-        .save-card {
-            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-            padding: 13px 12px; display: flex; justify-content: space-between; align-items: center;
-            font-weight: 800; font-size: 14px; cursor: pointer;
-        }
+        .save-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .save-btn { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px; display: flex; justify-content: space-between; font-weight: 800; cursor: pointer; }
 
-        /* Restaurants */
-        .rest-card {
-            background: var(--card); border-radius: 16px; overflow: hidden; margin-bottom: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer;
+        /* Restaurants & Subcategories */
+        .subcats-bar { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+        .subcats-bar::-webkit-scrollbar { display: none; }
+        .subcat-chip {
+            min-width: 74px; background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+            padding: 8px 6px; text-align: center; cursor: pointer; flex-shrink: 0;
         }
-        .rest-img { width: 100%; height: 150px; object-fit: cover; background: #e5e7eb; display: block; }
+        .subcat-chip.active { border-color: var(--primary); background: #fff3eb; }
+        .subcat-chip img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin: 0 auto 4px; display: block; }
+        .subcat-chip span { font-size: 11px; font-weight: 800; display: block; }
+
+        .filter-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+        .filter-pills::-webkit-scrollbar { display: none; }
+        .fpill { background: #fff; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+        .fpill.active { background: #1c1c1e; color: #fff; border-color: #1c1c1e; }
+
+        .rest-card { background: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; }
+        .rest-img { width: 100%; height: 152px; object-fit: cover; display: block; background: #e5e7eb; }
         .rest-body { padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-        .rest-body h4 { font-size: 15px; font-weight: 800; margin-bottom: 3px; }
-        .rest-body p { font-size: 12px; color: var(--muted); }
-        .rating-pill { background: #fff3eb; color: var(--primary); padding: 5px 9px; border-radius: 9px; font-size: 12px; font-weight: 800; }
+        .rest-body h4 { font-size: 15px; font-weight: 900; }
+        .rest-body p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .promo-tag { display: inline-block; margin-top: 6px; background: #fff0e6; color: var(--primary); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+        .rating-box { background: #f9fafb; border: 1px solid var(--border); padding: 5px 8px; border-radius: 9px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 
-        /* Menu View */
-        .btn-back { background: none; border: none; color: var(--primary); font-size: 14px; font-weight: 800; margin-bottom: 10px; cursor: pointer; }
-        .menu-banner { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-        .menu-item {
-            background: var(--card); border-radius: 14px; padding: 11px; margin-bottom: 10px;
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-        }
-        .menu-left { display: flex; align-items: center; gap: 10px; }
-        .menu-img { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; background: #e5e7eb; }
-        .btn-add { background: var(--primary); color: #fff; border: none; padding: 8px 13px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+        /* Menu & Item Sheet */
+        .menu-hero { width: 100%; height: 185px; object-fit: cover; border-radius: 16px; margin-bottom: 10px; }
+        .menu-card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .group-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .group-chip { background: #fff0e6; color: var(--primary); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+        .dish-row { background: #fff; border-radius: 14px; padding: 11px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; border: 1px solid #f1f5f9; }
+        .dish-img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+        .price-strike { text-decoration: line-through; color: #9ca3af; font-size: 12px; margin-right: 6px; }
 
-        /* Orders & Account Views */
-        .info-card { background: var(--card); border-radius: 16px; padding: 15px; margin-bottom: 12px; border: 1px solid var(--border); }
-        .order-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
-        .order-row:last-child { border-bottom: none; }
+        /* Account Menu List */
+        .acc-card { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 12px; }
+        .acc-profile { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; }
+        .acc-avatar { width: 46px; height: 46px; border-radius: 50%; background: #fff0e6; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
+        .acc-item { width: 100%; background: #fff; border: none; border-bottom: 1px solid #f3f4f6; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; cursor: pointer; text-align: right; }
+        .acc-item:last-child { border-bottom: none; }
+        .acc-left { display: flex; align-items: center; gap: 10px; }
+        .acc-meta { font-size: 13px; color: var(--muted); font-weight: 700; }
 
-        /* Floating Cart Bar */
+        /* Floating Cart & Bottom Stack */
         .cart-float {
-            position: fixed; bottom: 108px; left: 16px; right: 16px; max-width: 628px; margin: auto;
+            position: fixed; bottom: 104px; left: 16px; right: 16px; max-width: 648px; margin: auto;
             background: #1c1c1e; color: #fff; border-radius: 14px; padding: 11px 14px;
-            display: none; justify-content: space-between; align-items: center; z-index: 190;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            display: none; justify-content: space-between; align-items: center; z-index: 190; box-shadow: 0 8px 20px rgba(0,0,0,0.22);
         }
-        .cart-float button { background: var(--whatsapp); color: #fff; border: none; padding: 8px 13px; border-radius: 10px; font-weight: 800; cursor: pointer; }
-
-        /* Promo Strip + Bottom Nav */
-        .bottom-stack { position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: #fff; box-shadow: 0 -4px 16px rgba(0,0,0,0.08); }
-        .promo-strip {
-            background: var(--primary); color: #fff; padding: 7px 14px;
-            display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800;
-        }
-        .promo-strip span { background: #2b0f4c; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+        .cart-float button { background: var(--whatsapp); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+        .bottom-stack { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; z-index: 220; box-shadow: 0 -4px 16px rgba(0,0,0,0.08); }
+        .strip-ad { background: var(--primary); color: #fff; padding: 7px 14px; font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; cursor: pointer; }
+        .strip-ad span { background: #2e1065; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
         .bottom-nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0 10px; }
-        .nav-btn {
-            background: none; border: none; color: #6b7280; font-size: 12px; font-weight: 700;
-            display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
-        }
+        .nav-btn { background: none; border: none; color: #6b7280; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
         .nav-btn.active { color: var(--primary); font-weight: 900; }
-        .nav-ico { font-size: 20px; line-height: 1; }
 
-        /* Modals */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 400; justify-content: center; align-items: center; padding: 16px; }
+        /* Modals & Sheets */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 500; justify-content: center; align-items: flex-end; }
+        .modal.center { align-items: center; padding: 16px; }
         .modal.show { display: flex; }
-        .modal-box { background: #fff; width: 100%; max-width: 430px; border-radius: 18px; padding: 18px; max-height: 85vh; overflow-y: auto; }
-        .modal-box h3 { margin-bottom: 10px; font-size: 17px; }
-        .modal-box input, .modal-box textarea, .modal-box select {
-            width: 100%; padding: 10px 12px; margin-bottom: 9px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px;
-        }
-        .btn-main { width: 100%; background: var(--primary); color: #fff; border: none; padding: 11px; border-radius: 11px; font-weight: 800; cursor: pointer; margin-bottom: 7px; }
-        .btn-wa { width: 100%; background: var(--whatsapp); color: #fff; border: none; padding: 11px; border-radius: 11px; font-weight: 800; cursor: pointer; margin-bottom: 7px; }
-        .btn-ghost { width: 100%; background: #f3f4f6; color: var(--text); border: none; padding: 10px; border-radius: 11px; font-weight: 700; cursor: pointer; }
-        .toast {
-            position: fixed; top: 115px; left: 50%; transform: translateX(-50%);
-            background: #111827; color: #fff; padding: 8px 15px; border-radius: 999px;
-            font-size: 12px; font-weight: 800; z-index: 500; display: none;
-        }
+        .sheet { background: #fff; width: 100%; max-width: 640px; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 18px; max-height: 88vh; overflow-y: auto; }
+        .modal.center .sheet { border-radius: 20px; max-width: 430px; }
+        .sheet input, .sheet textarea, .sheet select { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 11px; margin-bottom: 10px; font-size: 14px; }
+        .btn-wa { width: 100%; background: var(--whatsapp); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 900; cursor: pointer; margin-bottom: 8px; }
+        .btn-gray { width: 100%; background: #f3f4f6; color: var(--text); border: none; padding: 11px; border-radius: 12px; font-weight: 800; cursor: pointer; }
+        #mapCanvas { width: 100%; height: 240px; border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--border); }
+        .toast { position: fixed; top: 112px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 999; display: none; }
     </style>
 </head>
 <body>
 
+<!-- 1. Splash -->
 <div class="splash" id="splash">
-    <div class="splash-logo">t</div>
-    <div style="font-size:15px;font-weight:700;">طلبات</div>
+    <div class="splash-box">talabat</div>
+    <div class="dots-loader"><span></span><span></span><span></span></div>
 </div>
 
+<!-- 2. Country Picker -->
+<div class="full-screen" id="countryScreen">
+    <div class="fs-top">
+        <h2>أين سيصل طلبك؟</h2>
+        <button class="icon-btn" onclick="closeCountryScreen()">✕</button>
+    </div>
+    <div id="countryList"></div>
+</div>
+
+<!-- 3. Login Screen -->
+<div class="full-screen" id="authScreen">
+    <div class="fs-top">
+        <button class="icon-btn" onclick="closeAuthScreen()">✕</button>
+        <h2>تسجيل الدخول</h2>
+        <span style="width:36px;"></span>
+    </div>
+    <div class="auth-hero">
+        <div class="auth-brand">talabat</div>
+        <div class="auth-stickers"><span>🍔</span><span>🍕</span><span>🥤</span><span>🍰</span></div>
+    </div>
+    <div class="auth-body">
+        <h3 style="text-align:center;font-size:20px;font-weight:900;">مرحباً!</h3>
+        <p style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:6px;">قم بتسجيل الدخول أو الاشتراك واحصل على تجربة طلب مخصصة لك.</p>
+        <button class="auth-btn phone" onclick="openPhoneLogin()">📞 الاستمرار باستخدام رقم الهاتف</button>
+        <button class="auth-btn google" onclick="openGoogleChooser()">G الاستمرار عبر جوجل</button>
+        <button class="auth-btn fb" onclick="openFacebookConsent()">f استمرار عبر الفيسبوك</button>
+        <button class="btn-gray" style="margin-top:6px;" onclick="closeAuthScreen()">متابعة كزائر</button>
+    </div>
+</div>
+
+<!-- Header -->
 <header class="hero-header">
-    <div class="loc-row">
-        <button class="loc-btn" onclick="openAreaModal()">
-            <span>التوصيل إلى <strong id="areaText">جبل عمّان</strong> ⌄</span>
+    <div class="loc-bar">
+        <button class="loc-trigger" onclick="openLocationSheet()">
+            <span>التوصيل إلى <strong id="areaLabel">جبل عمّان</strong> ⌄</span>
         </button>
-        <div class="header-mini-btns">
-            <button class="mini-pill" onclick="detectGPS()">📍 GPS</button>
-            <button class="mini-pill" id="feePill"></button>
+        <div class="hdr-pills">
+            <button class="hdr-pill" onclick="openCountryScreen()" id="countryPill">الأردن</button>
+            <button class="hdr-pill" onclick="openLocationSheet()">📍 GPS</button>
         </div>
     </div>
     <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input class="search-box" id="searchInput" placeholder="ابحث عن قهوة أو مطعم..." oninput="renderRestaurants()">
+        <span class="search-ico">🔍</span>
+        <input class="search-box" id="searchInput" placeholder="ابحث عن الطعام والبقالة والمزيد" oninput="renderRestaurants()">
     </div>
 </header>
 
 <div class="toast" id="toast"></div>
 
 <main class="container">
-    <!-- TAB 1: HOME -->
+    <!-- HOME -->
     <section id="tabHome">
-        <div id="restaurantsView">
+        <div id="homeMainView">
             <div class="services-grid" id="servicesGrid"></div>
 
-            <div class="promo-slider" id="promoSlider" onscroll="syncDots()">
+            <div class="login-card" id="homeLoginBanner">
+                <div>
+                    <h4>مرحباً!</h4>
+                    <p>قم بتسجيل الدخول أو إنشاء حساب لحفظ بياناتك</p>
+                </div>
+                <button class="btn-orange" onclick="openAuthScreen()">تسجيل الدخول</button>
+            </div>
+
+            <div class="promo-slider">
                 <div class="promo-card">
                     <div>
-                        <span class="promo-badge">طلبات بوكس</span>
+                        <span class="badge-tag tag-fast" style="position:static;transform:none;">طلبات بوكس</span>
                         <h3>بدك تبعت إشي؟</h3>
                         <p>بوصله بدقايق لأي مكان بالمدينة</p>
                     </div>
-                    <div class="promo-art">📦</div>
+                    <div style="font-size:48px;">📦</div>
                 </div>
-                <div class="promo-card">
+                <div class="promo-card alt">
                     <div>
-                        <span class="promo-badge">عرض خاص</span>
-                        <h3>خصم حتى 30%</h3>
-                        <p>على أول طلب من المطاعم المشاركة</p>
+                        <span class="badge-tag tag-disc" style="position:static;transform:none;">خصم حتى 30%</span>
+                        <h3>عيش جو العروض!</h3>
+                        <p>اكتشف الجديد ووفّر أكثر</p>
                     </div>
-                    <div class="promo-art">🍔</div>
+                    <div style="font-size:48px;">🌯</div>
                 </div>
-            </div>
-            <div class="dots" id="dots">
-                <button class="dot active" onclick="scrollPromo(0)"></button>
-                <button class="dot" onclick="scrollPromo(1)"></button>
             </div>
 
             <div class="px">
-                <div class="section-title">استخدم ووفّر</div>
-                <div class="save-grid">
-                    <div class="save-card" onclick="showToast('رصيد المكافآت: 120 نقطة')">
-                        <span>المكافآت</span><span>🟠</span>
-                    </div>
-                    <div class="save-card" onclick="showToast('تم تفعيل قسيمة توصيل مخفّض')">
-                        <span>القسائم</span><span>🎟️</span>
-                    </div>
+                <div class="sec-title">استخدم ووفّر</div>
+                <div class="save-row">
+                    <button class="save-btn" onclick="openInfoModal('المكافآت','شاورما دايماً • خصم حتى 0.60 د.أ مقابل 500 نقطة.')"><span>المكافآت</span><span>🟠</span></button>
+                    <button class="save-btn" onclick="openInfoModal('القسائم','لا توجد قسائم فعالة حالياً، فعّل الإشعارات لتصلك العروض.')"><span>القسائم</span><span>🎟️</span></button>
                 </div>
 
-                <div class="section-title" id="restaurantsTitle">الأكثر طلباً</div>
+                <div class="sec-title" id="subcatsTitle">أقسام المطاعم</div>
+                <div class="subcats-bar" id="subcatsBar"></div>
+
+                <div class="filter-pills" id="filterPills">
+                    <button class="fpill active" data-f="all" onclick="setFilter('all',this)">عرض الكل</button>
+                    <button class="fpill" data-f="free" onclick="setFilter('free',this)">توصيل مجاني</button>
+                    <button class="fpill" data-f="rating" onclick="setFilter('rating',this)">تقييم +4.5</button>
+                    <button class="fpill" data-f="promo" onclick="setFilter('promo',this)">عروض</button>
+                </div>
+
+                <div class="sec-title" id="restTitle">كل المطاعم</div>
                 <div id="restaurantsList"></div>
             </div>
         </div>
 
+        <!-- Restaurant Menu View -->
         <div id="menuView" class="px" style="display:none;">
-            <button class="btn-back" onclick="closeMenu()">← الرجوع للرئيسية</button>
-            <div class="menu-banner" id="menuBanner"></div>
-            <div id="menuList"></div>
+            <button class="btn-orange" style="margin-bottom:10px;" onclick="closeMenu()">← الرجوع للمطاعم</button>
+            <div id="menuHeader"></div>
+            <div id="menuItems"></div>
         </div>
     </section>
 
-    <!-- TAB 2: ORDERS -->
+    <!-- ORDERS TAB -->
     <section id="tabOrders" class="px" style="display:none;">
-        <div class="section-title">طلباتك السابقة</div>
-        <div class="info-card" id="ordersList"></div>
+        <div class="sec-title">طلباتك السابقة</div>
+        <div class="acc-card" id="ordersContainer"></div>
     </section>
 
-    <!-- TAB 3: ACCOUNT -->
+    <!-- ACCOUNT TAB -->
     <section id="tabAccount" class="px" style="display:none;">
-        <div class="section-title">حسابي</div>
-        <div class="info-card" id="accountSummary"></div>
-        <button class="btn-main" onclick="openAuthModal()">تعديل بيانات الحساب</button>
-        <button class="btn-ghost" onclick="logoutUser()">تسجيل الخروج</button>
+        <div class="sec-title">حسابك</div>
+        <div class="acc-card">
+            <div class="acc-profile">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div class="acc-avatar" id="accAvatar">t</div>
+                    <div>
+                        <strong id="accName">زائر</strong><br>
+                        <small id="accSub" style="color:var(--muted);">الأردن • اضغط لتسجيل الدخول</small>
+                    </div>
+                </div>
+                <button class="btn-orange" id="accAuthBtn" onclick="openAuthScreen()">دخول</button>
+            </div>
+            <button class="acc-item" onclick="openInfoModal('المكافآت','0 نقاط — اجمع النقاط مع كل طلب.')"><span class="acc-left">🏆 المكافآت</span><span class="acc-meta">0 نقاط &lt;</span></button>
+            <button class="acc-item" onclick="switchTab('orders')"><span class="acc-left">🧾 طلباتي السابقة</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-item" onclick="openPrefsModal()"><span class="acc-left">🥗 التفضيلات</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-item" onclick="openChallengesModal()"><span class="acc-left">🎯 التحديات</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-item" onclick="openInfoModal('الإشعارات','الإشعارات غير مفعلة حالياً.')"><span class="acc-left">🔔 الإشعارات</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-item" onclick="openPayModal()"><span class="acc-left">💳 talabat pay</span><span class="acc-meta">0.000 د.أ &lt;</span></button>
+            <button class="acc-item" onclick="openInfoModal('القسائم','لا توجد قسائم متاحة حالياً.')"><span class="acc-left">🎟️ القسائم</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-item" onclick="openProModal()"><span class="acc-left">👑 talabat pro</span><span class="acc-meta" style="color:var(--pro);">PRO &lt;</span></button>
+            <button class="acc-item" onclick="openInfoModal('احصل على المساعدة','الدعم الفني متاح عبر واتساب على مدار الساعة.')"><span class="acc-left">🎧 احصل على المساعدة</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-item" onclick="openInfoModal('حول التطبيق','نسخة تجريبية لمتابعة واجهات طلبات على GitHub Pages.')"><span class="acc-left">ℹ️ حول التطبيق</span><span class="acc-meta">&lt;</span></button>
+            <button class="acc-item" id="logoutRow" style="color:#dc2626;display:none;" onclick="logoutUser()"><span class="acc-left">🚪 تسجيل الخروج</span><span></span></button>
+        </div>
     </section>
 </main>
 
-<!-- Floating Cart Bar -->
+<!-- Floating Cart -->
 <div class="cart-float" id="cartFloat">
-    <div>
-        <strong id="floatCount">0 وجبات</strong> • <span id="floatTotal">0</span>
-    </div>
+    <div><strong id="floatCount">0</strong> • <span id="floatTotal">0</span></div>
     <button onclick="openCartModal()">عرض السلة</button>
 </div>
 
-<!-- Promo Strip + Bottom Nav -->
+<!-- Bottom Stack -->
 <div class="bottom-stack">
-    <div class="promo-strip">
+    <div class="strip-ad" onclick="openProModal()">
         <div><span>4 توصيلات مجانية</span> لفترة محدودة!</div>
         <span>^</span>
     </div>
     <nav class="bottom-nav">
-        <button class="nav-btn active" id="navHome" onclick="switchTab('home')">
-            <span class="nav-ico">t</span><span>الرئيسية</span>
-        </button>
-        <button class="nav-btn" id="navOrders" onclick="switchTab('orders')">
-            <span class="nav-ico">🧾</span><span>طلباتك</span>
-        </button>
-        <button class="nav-btn" id="navAccount" onclick="switchTab('account')">
-            <span class="nav-ico">👤</span><span id="navAccountLabel">حسابك</span>
-        </button>
+        <button class="nav-btn active" id="navHome" onclick="switchTab('home')"><span>t</span><span>الرئيسية</span></button>
+        <button class="nav-btn" id="navOrders" onclick="switchTab('orders')"><span>🧾</span><span>طلباتك</span></button>
+        <button class="nav-btn" id="navAccount" onclick="switchTab('account')"><span>👤</span><span>حسابك</span></button>
     </nav>
 </div>
 
-<!-- Area Modal -->
-<div class="modal" id="areaModal">
-    <div class="modal-box">
-        <h3>اختر منطقة التوصيل</h3>
-        <select id="areaSelect">
-            <option>جبل عمّان</option>
-            <option>العبدلي</option>
-            <option>الصويفية</option>
-            <option>المزّة</option>
-            <option>وسط البلد</option>
-        </select>
-        <button class="btn-main" onclick="saveArea()">تأكيد المنطقة</button>
-        <button class="btn-ghost" onclick="detectGPS(); closeModal('areaModal')">تحديد تلقائي (GPS)</button>
+<!-- Location + Map Sheet -->
+<div class="modal" id="locModal">
+    <div class="sheet">
+        <h3 style="margin-bottom:10px;">عنوان التوصيل (GPS + خريطة)</h3>
+        <div id="mapCanvas"></div>
+        <input id="locAreaInput" placeholder="اسم المنطقة أو الشارع (مثلاً: جبل عمّان، الدوار الرابع)">
+        <button class="btn-orange" style="width:100%;margin-bottom:8px;" onclick="useGPSOnMap()">📍 تحديد موقعي الحالي (GPS)</button>
+        <button class="btn-wa" onclick="confirmLocation()">تأكيد العنوان</button>
+        <button class="btn-gray" onclick="closeModal('locModal')">إغلاق</button>
     </div>
 </div>
 
-<!-- Auth Modal -->
-<div class="modal" id="authModal">
-    <div class="modal-box">
-        <h3>تسجيل الدخول</h3>
-        <input id="authName" placeholder="الاسم الكامل">
-        <input id="authPhone" type="tel" placeholder="رقم الموبايل">
-        <input id="authAddress" placeholder="العنوان التفصيلي">
-        <button class="btn-main" onclick="saveUser()">حفظ</button>
-        <button class="btn-ghost" onclick="closeModal('authModal')">متابعة كزائر</button>
-    </div>
+<!-- Dish Detail Sheet -->
+<div class="modal" id="dishModal">
+    <div class="sheet" id="dishSheetBody"></div>
 </div>
 
-<!-- Cart & Checkout Modal -->
+<!-- Cart & WhatsApp Checkout -->
 <div class="modal" id="cartModal">
-    <div class="modal-box">
-        <h3>سلة الطلبات</h3>
-        <div id="cartItems"></div>
-        <div id="cartTotals" style="margin:10px 0;font-size:14px;"></div>
+    <div class="sheet">
+        <h3 style="margin-bottom:10px;">سلة الطلبات</h3>
+        <div id="cartList"></div>
+        <div id="cartSummary" style="margin:10px 0;font-size:14px;"></div>
         <input id="chkName" placeholder="الاسم الكامل">
         <input id="chkPhone" type="tel" placeholder="رقم الموبايل">
-        <textarea id="chkAddress" rows="2" placeholder="العنوان بالتفصيل"></textarea>
-        <button class="btn-wa" onclick="sendOrderWhatsApp()">إرسال الطلب عبر واتساب</button>
-        <button class="btn-ghost" onclick="clearCart()">تفريغ السلة</button>
-        <button class="btn-ghost" style="margin-top:6px;" onclick="closeModal('cartModal')">إغلاق</button>
+        <textarea id="chkAddress" rows="2" placeholder="العنوان التفصيلي"></textarea>
+        <button class="btn-wa" onclick="sendWhatsApp()">إرسال الطلب عبر واتساب</button>
+        <button class="btn-gray" onclick="clearCart()">تفريغ السلة</button>
+        <button class="btn-gray" style="margin-top:6px;" onclick="closeModal('cartModal')">إغلاق</button>
     </div>
 </div>
 
+<!-- Generic Center Modal -->
+<div class="modal center" id="infoModal">
+    <div class="sheet" id="infoBody"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    const WHATSAPP_NUMBER = "963945059784"; // غيّره لرقمك مع رمز الدولة بدون +
-    const CURRENCY = "ل.س";
-    const DELIVERY_FEE = 50;
+    const WHATSAPP_NUMBER = "962700000000"; // غيّره لرقمك مع رمز الدولة بدون +
+    const CURRENCY = "د.أ";
+    const DELIVERY_FEE = 1.5;
+
+    const COUNTRIES = [
+        { name: "الكويت", flag: "🇰🇼" }, { name: "السعودية", flag: "🇸🇦" }, { name: "البحرين", flag: "🇧🇭" },
+        { name: "الإمارات", flag: "🇦🇪" }, { name: "عُمان", flag: "🇴🇲" }, { name: "قطر", flag: "🇶🇦" },
+        { name: "الأردن", flag: "🇯🇴" }, { name: "مصر", flag: "🇪🇬" }, { name: "العراق", flag: "🇮🇶" }
+    ];
 
     const SERVICES = [
-        { key: "الكل", title: "المطاعم", emoji: "🍔", tag: "" },
-        { key: "مارت", title: "طلبات مارت", emoji: "🛒", tag: "سريع", tagType: "tag-fast" },
-        { key: "بقالة", title: "البقالة", emoji: "🛍️", tag: "" },
-        { key: "صحة", title: "الصحة", emoji: "🧴", tag: "" },
-        { key: "تبرع", title: "تبرع", emoji: "❤️", tag: "" },
-        { key: "متاجر", title: "المتاجر", emoji: "💐", tag: "" },
-        { key: "جمال", title: "الجمال", emoji: "💄", tag: "جديد", tagType: "tag-new" },
-        { key: "حلويات", title: "الحلويات", emoji: "🍰", tag: "" }
+        { key: "all", title: "المطاعم", emoji: "🍔", tag: "", cls: "" },
+        { key: "mart", title: "طلبات مارت", emoji: "🛒", tag: "سريع", cls: "tag-fast" },
+        { key: "grocery", title: "البقالة", emoji: "🛍️", tag: "", cls: "" },
+        { key: "health", title: "الصحة", emoji: "🧴", tag: "", cls: "" },
+        { key: "pickup", title: "استلم بنفسك", emoji: "🥡", tag: "خصم 15%", cls: "tag-disc" },
+        { key: "stores", title: "المتاجر", emoji: "💐", tag: "", cls: "" },
+        { key: "beauty", title: "الجمال", emoji: "💄", tag: "جديد", cls: "tag-new" },
+        { key: "sweets", title: "الحلويات", emoji: "🍰", tag: "", cls: "" }
+    ];
+
+    const SUBCATS = [
+        { key: "all", title: "الكل", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=160&auto=format&fit=crop" },
+        { key: "عربي", title: "عربي", img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=160&auto=format&fit=crop" },
+        { key: "برغر", title: "برغر", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=160&auto=format&fit=crop" },
+        { key: "بيتزا", title: "بيتزا", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=160&auto=format&fit=crop" },
+        { key: "مشاوي", title: "مشاوي", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=160&auto=format&fit=crop" },
+        { key: "حلويات", title: "حلويات", img: "https://images.unsplash.com/photo-1579372786545-d24232daf58c?w=160&auto=format&fit=crop" }
     ];
 
     const RESTAURANTS = [
         {
-            id: 1, name: "برغر هاوس", cat: "الكل", sub: "برغر • قهوة ووجبات", time: "25-35 د", rating: "⭐ 4.8",
+            id: 1, name: "الضيعة - جبل الحسين", service: "all", subcat: "عربي", time: "25-35 دقيقة", rating: "4.7", free: true, promo: "عروض",
+            img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=800&auto=format&fit=crop",
+            groups: ["المقبلات", "الوجبات الشرقية", "المشروبات"],
+            menu: [
+                { id: 101, name: "وجبة مشاوي مشكلة", desc: "شيش طاووق، كباب، حمص، خبز ساخن", price: 6.5, oldPrice: 7.8, img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300&auto=format&fit=crop" },
+                { id: 102, name: "متومة خاصة", desc: "ثومية كريمية طازجة", price: 0.6, oldPrice: null, img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop" }
+            ]
+        },
+        {
+            id: 2, name: "مطعم وشاورما الشهبنذر", service: "all", subcat: "عربي", time: "20-35 دقيقة", rating: "4.0", free: true, promo: "خصم 130 على طلبك",
+            img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&auto=format&fit=crop",
+            groups: ["اختيارات على ذوقك", "عروض كاس العالم", "عليك 1 علينا 1"],
+            menu: [
+                { id: 201, name: "عرض وجبة السوبر", desc: "شاورما، بطاطا متبلة، مثومة عادية وحارة، مخلل", price: 3.22, oldPrice: 4.6, img: "https://images.unsplash.com/photo-1642783944285-c30b4d72c6df?w=300&auto=format&fit=crop" },
+                { id: 202, name: "عرض الشهبنذر العائلي", desc: "بروستد 8 قطع + بطاطا + كولسلو", price: 22.0, oldPrice: 25.0, img: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=300&auto=format&fit=crop" }
+            ]
+        },
+        {
+            id: 3, name: "آل برجر", service: "all", subcat: "برغر", time: "20-30 دقيقة", rating: "4.9", free: false, promo: "خصم 20% على منتجات مختارة",
             img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&auto=format&fit=crop",
+            groups: ["برغر لحم", "برغر دجاج", "بطاطا"],
             menu: [
-                { id: 11, name: "تشيز برغر", price: 4.5, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300&auto=format&fit=crop" },
-                { id: 12, name: "لاتيه مثلّج", price: 2.75, img: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=300&auto=format&fit=crop" }
+                { id: 301, name: "دبل تشيز برغر", desc: "شريحتان لحم مع صوص آل برجر", price: 4.9, oldPrice: 5.9, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=300&auto=format&fit=crop" }
             ]
         },
         {
-            id: 2, name: "طلبات مارت السريع", cat: "مارت", sub: "مشروبات • سناكس • قهوة", time: "15-25 د", rating: "⭐ 4.9",
-            img: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop",
+            id: 4, name: "بيتزا القيصر", service: "all", subcat: "بيتزا", time: "30-40 دقيقة", rating: "4.8", free: true, promo: "خصم 45%",
+            img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop",
+            groups: ["بيتزا كلاسيك", "أطباق جانبية"],
             menu: [
-                { id: 21, name: "قهوة باردة جاهزة", price: 2.0, img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=300&auto=format&fit=crop" }
-            ]
-        },
-        {
-            id: 3, name: "حلويات الشام", cat: "حلويات", sub: "كنافة • بقلاوة", time: "20-30 د", rating: "⭐ 4.9",
-            img: "https://images.unsplash.com/photo-1579372786545-d24232daf58c?w=800&auto=format&fit=crop",
-            menu: [
-                { id: 31, name: "كنافة خشنة", price: 8.0, img: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=300&auto=format&fit=crop" }
+                { id: 401, name: "مارغريتا وسط", desc: "موزاريلا وصلصة طماطم", price: 4.0, oldPrice: 5.5, img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=300&auto=format&fit=crop" }
             ]
         }
     ];
 
-    let activeCat = "الكل";
-    let gpsUrl = "";
-    let user = JSON.parse(localStorage.getItem("tl_user") || "null");
-    let orders = JSON.parse(localStorage.getItem("tl_orders") || "[]");
-    let cart = JSON.parse(localStorage.getItem("tl_cart") || '{"rest":"","items":[]}');
+    let state = {
+        country: localStorage.getItem("tl_country") || "الأردن",
+        area: localStorage.getItem("tl_area") || "جبل عمّان",
+        gpsUrl: "",
+        service: "all",
+        subcat: "all",
+        filter: "all",
+        user: JSON.parse(localStorage.getItem("tl_user") || "null"),
+        orders: JSON.parse(localStorage.getItem("tl_orders") || "[]"),
+        cart: JSON.parse(localStorage.getItem("tl_cart") || '{"rest":"","items":[]}'),
+        prefs: JSON.parse(localStorage.getItem("tl_prefs") || "[]")
+    };
 
+    let mapInstance, mapMarker, currentDish = null, currentRestName = "";
     const fmt = v => `${Number(v).toFixed(2)} ${CURRENCY}`;
     const openModal = id => document.getElementById(id).classList.add("show");
     const closeModal = id => document.getElementById(id).classList.remove("show");
 
-    function showToast(msg) {
-        const t = document.getElementById("toast");
-        t.textContent = msg; t.style.display = "block";
-        clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 1700);
+    function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg; el.style.display = "block";
+        clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = "none", 1700);
     }
 
+    /* Country & Auth */
+    function openCountryScreen() {
+        document.getElementById("countryList").innerHTML = COUNTRIES.map(c =>
+            `<div class="country-item" onclick="pickCountry('${c.name}')"><span>${c.name}</span><span>${c.flag}</span></div>`
+        ).join("");
+        document.getElementById("countryScreen").classList.add("show");
+    }
+    function closeCountryScreen() { document.getElementById("countryScreen").classList.remove("show"); }
+    function pickCountry(name) {
+        state.country = name; localStorage.setItem("tl_country", name);
+        document.getElementById("countryPill").textContent = name;
+        closeCountryScreen(); syncAccount(); toast(`تم اختيار ${name}`);
+    }
+    function openAuthScreen() { document.getElementById("authScreen").classList.add("show"); }
+    function closeAuthScreen() { document.getElementById("authScreen").classList.remove("show"); }
+    function finishLogin(name, phone, provider) {
+        state.user = { name, phone, provider };
+        localStorage.setItem("tl_user", JSON.stringify(state.user));
+        closeAuthScreen(); closeModal("infoModal"); syncAccount(); toast(`أهلاً ${name}`);
+    }
+    function logoutUser() {
+        state.user = null; localStorage.removeItem("tl_user");
+        syncAccount(); toast("تم تسجيل الخروج");
+    }
+    function openPhoneLogin() {
+        openInfoModal("تسجيل الدخول بالهاتف", `
+            <input id="phInput" type="tel" placeholder="رقم الهاتف (مثال: 790000000)">
+            <input id="nmInput" placeholder="الاسم الكامل">
+            <button class="btn-orange" style="width:100%;" onclick="finishLogin(nmInput.value||'مستخدم', phInput.value||'000', 'Phone')">إرسال ومتابعة</button>
+        `);
+    }
+    function openGoogleChooser() {
+        openInfoModal("اختيار حساب جوجل", `
+            <div class="country-item" onclick="finishLogin('Aktham Alkhyraat','0790000001','Google')"><span>Aktham Alkhyraat</span><small>aktham@gmail.com</small></div>
+            <div class="country-item" onclick="finishLogin('Eng.aktham','0790000002','Google')"><span>Eng.aktham</span><small>eng@gmail.com</small></div>
+        `);
+    }
+    function openFacebookConsent() {
+        openInfoModal("Talabat يطلب الوصول إلى الفيسبوك", `
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">الاسم وصورة الملف الشخصي وعنوان البريد الإلكتروني.</p>
+            <button class="btn-orange" style="width:100%;background:#1877f2;margin-bottom:8px;" onclick="finishLogin('Aktham','0790000003','Facebook')">متابعة باسم Aktham</button>
+            <button class="btn-gray" onclick="closeModal('infoModal')">إلغاء</button>
+        `);
+    }
+
+    /* Map & GPS */
+    function openLocationSheet() {
+        document.getElementById("locAreaInput").value = state.area;
+        openModal("locModal");
+        setTimeout(() => {
+            if (!mapInstance) {
+                mapInstance = L.map("mapCanvas").setView([31.9539, 35.9106], 14);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OSM" }).addTo(mapInstance);
+                mapMarker = L.marker([31.9539, 35.9106], { draggable: true }).addTo(mapInstance);
+                mapMarker.on("dragend", () => {
+                    const { lat, lng } = mapMarker.getLatLng();
+                    state.gpsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+                });
+            }
+            mapInstance.invalidateSize();
+        }, 120);
+    }
+    function useGPSOnMap() {
+        if (!navigator.geolocation) return toast("GPS غير مدعوم");
+        toast("جاري تحديد الموقع...");
+        navigator.geolocation.getCurrentPosition(p => {
+            const { latitude: lat, longitude: lng } = p.coords;
+            state.gpsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+            if (mapInstance && mapMarker) { mapInstance.setView([lat, lng], 16); mapMarker.setLatLng([lat, lng]); }
+            toast("تم تحديد موقعك على الخريطة");
+        }, () => toast("تعذر الوصول إلى GPS"));
+    }
+    function confirmLocation() {
+        const val = document.getElementById("locAreaInput").value.trim() || "موقعي الحالي";
+        state.area = val; localStorage.setItem("tl_area", val);
+        document.getElementById("areaLabel").textContent = val;
+        closeModal("locModal"); toast("تم تأكيد العنوان");
+    }
+
+    /* Rendering */
     function renderServices() {
         document.getElementById("servicesGrid").innerHTML = SERVICES.map(s => `
-            <div class="service-tile ${activeCat === s.key ? "active" : ""}" onclick="selectCat('${s.key}','${s.title}')">
-                ${s.tag ? `<span class="tag-badge ${s.tagType}">${s.tag}</span>` : ""}
-                <span class="service-emoji">${s.emoji}</span>
+            <div class="service-tile ${state.service === s.key ? "active" : ""}" onclick="pickService('${s.key}')">
+                ${s.tag ? `<span class="badge-tag ${s.cls}">${s.tag}</span>` : ""}
+                <div class="service-soft-bg">${s.emoji}</div>
                 <div class="service-title">${s.title}</div>
             </div>
         `).join("");
     }
+    function pickService(key) { state.service = key; renderServices(); renderRestaurants(); }
 
-    function selectCat(key, title) {
-        activeCat = key;
-        document.getElementById("restaurantsTitle").textContent = key === "الكل" ? "الأكثر طلباً" : title;
-        renderServices();
+    function renderSubcats() {
+        document.getElementById("subcatsBar").innerHTML = SUBCATS.map(c => `
+            <div class="subcat-chip ${state.subcat === c.key ? "active" : ""}" onclick="pickSubcat('${c.key}')">
+                <img src="${c.img}" alt="${c.title}"><span>${c.title}</span>
+            </div>
+        `).join("");
+    }
+    function pickSubcat(key) { state.subcat = key; renderSubcats(); renderRestaurants(); }
+    function setFilter(f, btn) {
+        state.filter = f;
+        document.querySelectorAll(".fpill").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
         renderRestaurants();
     }
 
     function renderRestaurants() {
         const q = document.getElementById("searchInput").value.trim().toLowerCase();
         const list = RESTAURANTS.filter(r =>
-            (activeCat === "الكل" || r.cat === activeCat || q) &&
-            (!q || r.name.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q))
+            (state.subcat === "all" || r.subcat === state.subcat) &&
+            (state.filter === "all" || (state.filter === "free" && r.free) || (state.filter === "rating" && parseFloat(r.rating) >= 4.5) || (state.filter === "promo" && r.promo)) &&
+            (!q || r.name.toLowerCase().includes(q) || r.subcat.toLowerCase().includes(q))
         );
-        document.getElementById("restaurantsList").innerHTML = (list.length ? list : RESTAURANTS).map(r => `
+        document.getElementById("restaurantsList").innerHTML = list.length ? list.map(r => `
             <div class="rest-card" onclick="openMenu(${r.id})">
                 <img class="rest-img" src="${r.img}" alt="${r.name}" loading="lazy">
                 <div class="rest-body">
-                    <div><h4>${r.name}</h4><p>${r.sub} • ${r.time}</p></div>
-                    <span class="rating-pill">${r.rating}</span>
+                    <div>
+                        <h4>${r.name}</h4>
+                        <p>${r.subcat} • ${r.time} • ${r.free ? "توصيل مجاني" : fmt(DELIVERY_FEE)}</p>
+                        ${r.promo ? `<span class="promo-tag">${r.promo}</span>` : ""}
+                    </div>
+                    <div class="rating-box">⭐ ${r.rating}</div>
                 </div>
             </div>
-        `).join("");
+        `).join("") : `<p style="color:var(--muted);padding:12px 0;">لا توجد مطاعم مطابقة.</p>`;
     }
 
     function openMenu(id) {
         const r = RESTAURANTS.find(x => x.id === id);
         if (!r) return;
-        document.getElementById("restaurantsView").style.display = "none";
+        currentRestName = r.name;
+        document.getElementById("homeMainView").style.display = "none";
         document.getElementById("menuView").style.display = "block";
-        document.getElementById("menuBanner").innerHTML = `<h3>${r.name}</h3><p style="font-size:12px;color:#6b7280;">${r.rating} • ${r.time} • توصيل ${fmt(DELIVERY_FEE)}</p>`;
-        document.getElementById("menuList").innerHTML = r.menu.map(m => `
-            <div class="menu-item">
-                <div class="menu-left">
-                    <img class="menu-img" src="${m.img}" alt="${m.name}">
-                    <div><strong>${m.name}</strong><br><span style="color:var(--primary);font-weight:800;">${fmt(m.price)}</span></div>
+        document.getElementById("menuHeader").innerHTML = `
+            <img class="menu-hero" src="${r.img}" alt="${r.name}">
+            <div class="menu-card">
+                <h3>${r.name}</h3>
+                <p style="font-size:13px;color:var(--muted);">${r.subcat} • ${r.time} • ⭐ ${r.rating}</p>
+                <div class="group-bar">${r.groups.map(g => `<span class="group-chip">${g}</span>`).join("")}</div>
+            </div>
+        `;
+        document.getElementById("menuItems").innerHTML = r.menu.map(d => `
+            <div class="dish-row" onclick="openDishModal(${r.id},${d.id})">
+                <div>
+                    <strong>${d.name}</strong>
+                    <p style="font-size:12px;color:var(--muted);margin:3px 0;">${d.desc}</p>
+                    <strong style="color:var(--primary);">${fmt(d.price)}</strong>
+                    ${d.oldPrice ? `<span class="price-strike">${fmt(d.oldPrice)}</span>` : ""}
                 </div>
-                <button class="btn-add" onclick="addItem('${r.name.replace(/'/g,"\\'")}',${m.id},'${m.name.replace(/'/g,"\\'")}',${m.price})">إضافة +</button>
+                <img class="dish-img" src="${d.img}" alt="${d.name}">
             </div>
         `).join("");
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function closeMenu() {
         document.getElementById("menuView").style.display = "none";
-        document.getElementById("restaurantsView").style.display = "block";
+        document.getElementById("homeMainView").style.display = "block";
     }
 
-    function addItem(rest, id, name, price) {
-        if (cart.items.length && cart.rest !== rest) {
-            if (!confirm(`تبديل السلة إلى ${rest}؟`)) return;
-            cart.items = [];
+    function openDishModal(restId, dishId) {
+        const r = RESTAURANTS.find(x => x.id === restId);
+        const d = r.menu.find(x => x.id === dishId);
+        currentDish = { restName: r.name, ...d };
+        document.getElementById("dishSheetBody").innerHTML = `
+            <img src="${d.img}" style="width:100%;height:170px;object-fit:cover;border-radius:14px;margin-bottom:10px;">
+            <h3>${d.name}</h3>
+            <p style="font-size:13px;color:var(--muted);margin:6px 0 10px;">${d.desc}</p>
+            <textarea id="dishNote" rows="2" placeholder="لديك ملاحظات إضافية؟ أضف ملاحظة"></textarea>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <input id="dishQty" type="number" min="1" value="1" style="width:76px;margin:0;text-align:center;">
+                <button class="btn-orange" style="flex:1;padding:12px;" onclick="addDishToCart()">أضف للسلة • ${fmt(d.price)}</button>
+            </div>
+            <button class="btn-gray" style="margin-top:8px;" onclick="closeModal('dishModal')">إغلاق</button>
+        `;
+        openModal("dishModal");
+    }
+    function addDishToCart() {
+        const qty = Math.max(1, parseInt(document.getElementById("dishQty").value || "1", 10));
+        const note = document.getElementById("dishNote").value.trim();
+        if (state.cart.items.length && state.cart.rest !== currentDish.restName) {
+            if (!confirm(`تبديل السلة إلى ${currentDish.restName}؟`)) return;
+            state.cart.items = [];
         }
-        cart.rest = rest;
-        const ex = cart.items.find(i => i.id === id);
-        ex ? ex.qty++ : cart.items.push({ id, name, price, qty: 1 });
-        saveCart(); updateCartBar(); showToast(`أُضيف ${name}`);
+        state.cart.rest = currentDish.restName;
+        state.cart.items.push({ id: currentDish.id, name: currentDish.name, price: currentDish.price, qty, note });
+        localStorage.setItem("tl_cart", JSON.stringify(state.cart));
+        closeModal("dishModal"); syncCartBar(); toast("تمت الإضافة للسلة");
     }
-    function saveCart() { localStorage.setItem("tl_cart", JSON.stringify(cart)); }
-    function clearCart() { cart = { rest: "", items: [] }; saveCart(); updateCartBar(); renderCartModal(); }
 
-    function updateCartBar() {
+    function syncCartBar() {
+        const count = state.cart.items.reduce((s, i) => s + i.qty, 0);
         const bar = document.getElementById("cartFloat");
-        const count = cart.items.reduce((s, i) => s + i.qty, 0);
         if (!count) return bar.style.display = "none";
-        const sub = cart.items.reduce((s, i) => s + i.price * i.qty, 0);
+        const sub = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0);
         bar.style.display = "flex";
-        document.getElementById("floatCount").textContent = `${count} وجبات`;
+        document.getElementById("floatCount").textContent = `${count} عناصر`;
         document.getElementById("floatTotal").textContent = fmt(sub + DELIVERY_FEE);
     }
-
     function openCartModal() {
-        document.getElementById("chkName").value = user?.name || "";
-        document.getElementById("chkPhone").value = user?.phone || "";
-        document.getElementById("chkAddress").value = user?.address || document.getElementById("areaText").textContent;
+        document.getElementById("chkName").value = state.user?.name || "";
+        document.getElementById("chkPhone").value = state.user?.phone || "";
+        document.getElementById("chkAddress").value = state.area;
         renderCartModal(); openModal("cartModal");
     }
     function renderCartModal() {
-        document.getElementById("cartItems").innerHTML = cart.items.length
-            ? cart.items.map(i => `<div class="order-row"><span>${i.name} ×${i.qty}</span><strong>${fmt(i.price * i.qty)}</strong></div>`).join("")
-            : `<p style="color:#6b7280;padding:8px 0;">السلة فارغة</p>`;
-        const sub = cart.items.reduce((s, i) => s + i.price * i.qty, 0);
-        document.getElementById("cartTotals").innerHTML = cart.items.length
+        document.getElementById("cartList").innerHTML = state.cart.items.length ? state.cart.items.map((i, idx) => `
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;">
+                <div><strong>${i.name} ×${i.qty}</strong>${i.note ? `<br><small style="color:var(--muted);">ملاحظة: ${i.note}</small>` : ""}</div>
+                <strong>${fmt(i.price * i.qty)}</strong>
+            </div>
+        `).join("") : `<p style="color:var(--muted);">السلة فارغة</p>`;
+        const sub = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0);
+        document.getElementById("cartSummary").innerHTML = state.cart.items.length
             ? `المجموع: ${fmt(sub)} + توصيل ${fmt(DELIVERY_FEE)} = <strong>${fmt(sub + DELIVERY_FEE)}</strong>` : "";
     }
-
-    function sendOrderWhatsApp() {
-        if (!cart.items.length) return alert("السلة فارغة");
+    function clearCart() { state.cart = { rest: "", items: [] }; localStorage.setItem("tl_cart", JSON.stringify(state.cart)); syncCartBar(); renderCartModal(); }
+    function sendWhatsApp() {
+        if (!state.cart.items.length) return toast("السلة فارغة");
         const name = chkName.value.trim(), phone = chkPhone.value.trim(), addr = chkAddress.value.trim();
-        if (!name || !phone || !addr) return alert("أكمل بيانات التوصيل");
-        const sub = cart.items.reduce((s, i) => s + i.price * i.qty, 0);
+        if (!name || !phone || !addr) return toast("أكمل بيانات التوصيل");
+        const sub = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0);
         const total = sub + DELIVERY_FEE;
-        const lines = cart.items.map((i, idx) => `${idx + 1}. ${i.name} ×${i.qty}`).join("\n");
-        let msg = `*طلب جديد - طلبات*\nالمطعم: ${cart.rest}\nالاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${addr}\n`;
-        if (gpsUrl) msg += `الموقع: ${gpsUrl}\n`;
+        const lines = state.cart.items.map((i, k) => `${k + 1}. ${i.name} ×${i.qty}${i.note ? ` (${i.note})` : ""}`).join("\n");
+        let msg = `*طلب جديد - طلبات*\nالدولة: ${state.country}\nالمطعم: ${state.cart.rest}\nالاسم: ${name}\nالموبايل: ${phone}\nالعنوان: ${addr}\n`;
+        if (state.gpsUrl) msg += `GPS: ${state.gpsUrl}\n`;
         msg += `\n${lines}\nالإجمالي: ${fmt(total)}`;
-        orders.unshift({ date: new Date().toLocaleString("ar"), rest: cart.rest, total: fmt(total) });
-        localStorage.setItem("tl_orders", JSON.stringify(orders));
+        state.orders.unshift({ date: new Date().toLocaleString("ar"), rest: state.cart.rest, total: fmt(total) });
+        localStorage.setItem("tl_orders", JSON.stringify(state.orders));
         renderOrders();
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    /* Account Sub-screens */
+    function openInfoModal(title, html) {
+        document.getElementById("infoBody").innerHTML = `<h3 style="margin-bottom:10px;">${title}</h3><div>${html}</div><button class="btn-gray" style="margin-top:12px;" onclick="closeModal('infoModal')">إغلاق</button>`;
+        openModal("infoModal");
+    }
+    function openPrefsModal() {
+        const opts = ["نباتي", "نباتي بحت", "مناسب للكيتو", "عالي بالبروتين", "قليل السكر", "لا أتبع حمية غذائية"];
+        openInfoModal("التفضيلات الغذائية", opts.map(o => `
+            <label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;">
+                <input type="checkbox" ${state.prefs.includes(o) ? "checked" : ""} onchange="togglePref('${o}')"> ${o}
+            </label>
+        `).join(""));
+    }
+    function togglePref(o) {
+        state.prefs = state.prefs.includes(o) ? state.prefs.filter(x => x !== o) : [...state.prefs, o];
+        localStorage.setItem("tl_prefs", JSON.stringify(state.prefs));
+    }
+    function openChallengesModal() {
+        openInfoModal("التحديات", `<p style="font-size:13px;color:var(--muted);">صالح • مكتمل • منتهي الصلاحية<br><br>لم تكمل أي تحدٍ بعد.</p>`);
+    }
+    function openPayModal() {
+        openInfoModal("talabat pay", `<p><strong>رصيدك:</strong> 0.000 ${CURRENCY}</p><p style="font-size:12px;color:var(--muted);margin-top:6px;">لا توجد معاملات حتى الآن.</p>`);
+    }
+    function openProModal() {
+        openInfoModal("talabat pro", `<p style="font-size:14px;font-weight:800;color:var(--pro);">الباقة العائلية / الفردية</p><p style="font-size:13px;color:var(--muted);margin-top:6px;">توصيل مجاني وعروض حصرية على الطلبات المؤهلة.</p>`);
     }
 
     function switchTab(tab) {
@@ -527,52 +776,25 @@
         navOrders.classList.toggle("active", tab === "orders");
         navAccount.classList.toggle("active", tab === "account");
     }
-
     function renderOrders() {
-        ordersList.innerHTML = orders.length
-            ? orders.map(o => `<div class="order-row"><div><strong>${o.rest}</strong><br><small style="color:#6b7280;">${o.date}</small></div><strong>${o.total}</strong></div>`).join("")
-            : `<p style="color:#6b7280;">لا توجد طلبات سابقة بعد.</p>`;
+        document.getElementById("ordersContainer").innerHTML = state.orders.length ? state.orders.map(o => `
+            <div class="acc-item"><div><strong>${o.rest}</strong><br><small style="color:var(--muted);">${o.date}</small></div><strong>${o.total}</strong></div>
+        `).join("") : `<div style="padding:18px;text-align:center;color:var(--muted);">لا توجد طلبات سابقة بعد.</div>`;
     }
-
-    function openAreaModal() { openModal("areaModal"); }
-    function saveArea() { areaText.textContent = areaSelect.value; closeModal("areaModal"); }
-    function detectGPS() {
-        if (!navigator.geolocation) return showToast("GPS غير مدعوم");
-        showToast("جاري تحديد الموقع...");
-        navigator.geolocation.getCurrentPosition(p => {
-            gpsUrl = `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;
-            areaText.textContent = "موقعي الحالي";
-            showToast("تم تحديد الموقع");
-        }, () => showToast("تعذر تحديد الموقع"));
-    }
-
-    function openAuthModal() {
-        authName.value = user?.name || ""; authPhone.value = user?.phone || ""; authAddress.value = user?.address || "";
-        openModal("authModal");
-    }
-    function saveUser() {
-        if (!authName.value.trim() || !authPhone.value.trim()) return alert("أدخل الاسم والموبايل");
-        user = { name: authName.value.trim(), phone: authPhone.value.trim(), address: authAddress.value.trim() };
-        localStorage.setItem("tl_user", JSON.stringify(user));
-        syncAccount(); closeModal("authModal");
-    }
-    function logoutUser() { user = null; localStorage.removeItem("tl_user"); syncAccount(); }
     function syncAccount() {
-        navAccountLabel.textContent = user ? user.name.split(" ")[0] : "حسابك";
-        accountSummary.innerHTML = user
-            ? `<p><strong>الاسم:</strong> ${user.name}</p><p><strong>الموبايل:</strong> ${user.phone}</p><p><strong>العنوان:</strong> ${user.address || "غير محدد"}</p>`
-            : `<p style="color:#6b7280;">أنت تتصفح كزائر.</p>`;
+        document.getElementById("countryPill").textContent = state.country;
+        document.getElementById("areaLabel").textContent = state.area;
+        const logged = !!state.user;
+        document.getElementById("homeLoginBanner").style.display = logged ? "none" : "flex";
+        document.getElementById("accName").textContent = logged ? state.user.name : "زائر";
+        document.getElementById("accAvatar").textContent = logged ? state.user.name[0].toUpperCase() : "t";
+        document.getElementById("accSub").textContent = logged ? `${state.country} • ${state.user.provider}` : `${state.country} • اضغط لتسجيل الدخول`;
+        document.getElementById("accAuthBtn").textContent = logged ? "تبديل" : "دخول";
+        document.getElementById("logoutRow").style.display = logged ? "flex" : "none";
     }
 
-    function scrollPromo(i) { promoSlider.scrollTo({ left: i * promoSlider.clientWidth, behavior: "smooth" }); }
-    function syncDots() {
-        const idx = Math.round(promoSlider.scrollLeft / Math.max(1, promoSlider.clientWidth));
-        document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === idx));
-    }
-
-    feePill.textContent = `توصيل ${fmt(DELIVERY_FEE)}`;
-    renderServices(); renderRestaurants(); renderOrders(); syncAccount(); updateCartBar();
-    setTimeout(() => { splash.classList.add("hide"); setTimeout(() => splash.remove(), 350); }, 700);
+    renderServices(); renderSubcats(); renderRestaurants(); renderOrders(); syncAccount(); syncCartBar();
+    setTimeout(() => { splash.classList.add("hide"); setTimeout(() => splash.remove(), 350); }, 1000);
 </script>
 </body>
 </html>
